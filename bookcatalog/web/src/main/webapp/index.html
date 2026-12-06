@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Каталог книг</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<h1>Каталог книг</h1>
+<p class="sub">core · persistence · web — Jakarta Servlet, Jetty 11, H2</p>
+
+<form class="toolbar" id="search">
+    <input id="q" name="q" placeholder="Пошук за назвою або автором" maxlength="100">
+    <select id="sort" name="sort" title="Сортування">
+        <option value="title,asc">Назва А→Я</option>
+        <option value="title,desc">Назва Я→А</option>
+        <option value="author,asc">Автор А→Я</option>
+        <option value="year,desc">Рік: новіші</option>
+        <option value="year,asc">Рік: старіші</option>
+    </select>
+    <select id="size" name="size" title="На сторінці">
+        <option>5</option><option selected>10</option><option>20</option>
+    </select>
+    <button type="submit">Знайти</button>
+</form>
+
+<div id="msg" class="msg"></div>
+
+<table>
+    <thead><tr><th>Назва</th><th>Автор</th><th>Рік</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="3" class="meta">Завантаження…</td></tr></tbody>
+</table>
+
+<div class="pager">
+    <span id="info"></span>
+    <button class="secondary" id="prev">← Назад</button>
+    <button class="secondary" id="next">Далі →</button>
+</div>
+
+<script>
+    const $ = id => document.getElementById(id);
+    let page = 1, totalPages = 1;
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+        ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+    async function load() {
+        const params = new URLSearchParams({page, size: $('size').value, sort: $('sort').value});
+        const q = $('q').value.trim();
+        if (q) params.set('q', q);
+        $('msg').className = 'msg'; $('msg').textContent = '';
+        try {
+            const r = await fetch('/books?' + params, {headers: {Accept: 'application/json'}});
+            const data = await r.json();
+            if (!r.ok) throw new Error(`${data.status} ${data.error}: ${data.message}`);
+            totalPages = Math.max(1, data.totalPages);
+            $('rows').innerHTML = data.items.length === 0
+                ? '<tr><td colspan="3" class="meta">Нічого не знайдено.</td></tr>'
+                : data.items.map(b => `<tr>
+                    <td><a href="/books/${b.id}">${esc(b.title)}</a></td>
+                    <td>${esc(b.author)}</td><td class="year">${b.year}</td></tr>`).join('');
+            $('info').textContent = `Сторінка ${data.page} з ${totalPages} · знайдено ${data.totalItems}`;
+            $('prev').disabled = page <= 1;
+            $('next').disabled = page >= totalPages;
+        } catch (e) {
+            $('msg').className = 'msg err';
+            $('msg').textContent = e.message;
+        }
+    }
+
+    $('search').addEventListener('submit', e => { e.preventDefault(); page = 1; load(); });
+    $('sort').addEventListener('change', () => { page = 1; load(); });
+    $('size').addEventListener('change', () => { page = 1; load(); });
+    $('prev').addEventListener('click', () => { if (page > 1) { page--; load(); } });
+    $('next').addEventListener('click', () => { if (page < totalPages) { page++; load(); } });
+    load();
+</script>
+</body>
+</html>

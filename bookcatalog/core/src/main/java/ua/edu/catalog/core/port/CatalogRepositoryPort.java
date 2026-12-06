@@ -1,0 +1,16 @@
+package ua.edu.catalog.core.port;
+
+import ua.edu.catalog.core.model.Book;
+import ua.edu.catalog.core.page.Page;
+import ua.edu.catalog.core.page.PageRequest;
+
+import java.util.Optional;
+
+/** Вихідний порт: звідки домен бере книги. Реалізація — у модулі persistence. */
+public interface CatalogRepositoryPort {
+
+    /** query == null означає «без фільтра»; інакше пошук без урахування регістру за назвою або автором. */
+    Page<Book> search(String query, PageRequest request);
+
+    Optional<Book> findById(long id);
+}

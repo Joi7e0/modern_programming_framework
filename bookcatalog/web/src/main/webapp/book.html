@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Книга</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<p><a href="/">← До каталогу</a></p>
+
+<div id="book"><p class="meta">Завантаження…</p></div>
+
+<h2>Відгуки</h2>
+<p class="meta">Відгук можна видалити лише протягом <span id="window">24</span> годин після створення.</p>
+<div id="msg" class="msg"></div>
+<div id="comments"></div>
+
+<form class="card" id="form">
+    <label for="author">Автор</label>
+    <input id="author" name="author" maxlength="64" required>
+    <label for="text">Відгук</label>
+    <textarea id="text" name="text" maxlength="1000" required></textarea>
+    <p><button type="submit">Додати відгук</button></p>
+</form>
+
+<script>
+    const $ = id => document.getElementById(id);
+    // сторінка відкривається як /books/{id} (або book.html?id=)
+    const bookId = (location.pathname.match(/\/books\/(\d+)/) || [])[1]
+        || new URLSearchParams(location.search).get('id');
+    const api = `/books/${bookId}`;
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+        ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const fmt = iso => new Date(iso).toLocaleString('uk-UA');
+
+    function show(text, ok) {
+        $('msg').className = 'msg ' + (ok ? 'ok' : 'err');
+        $('msg').textContent = text;
+    }
+
+    async function errorText(r) {
+        try { const e = await r.json(); return `${e.status} ${e.error}: ${e.message}`; }
+        catch (_) { return 'HTTP ' + r.status; }
+    }
+
+    async function load() {
+        const r = await fetch(api, {headers: {Accept: 'application/json'}});
+        if (!r.ok) { $('book').innerHTML = `<p class="msg err">${esc(await errorText(r))}</p>`; return; }
+        const data = await r.json();
+        const b = data.book;
+        document.title = b.title;
+        $('window').textContent = data.deleteWindowHours;
+        $('book').innerHTML = `<h1>${esc(b.title)}</h1>
+            <p class="sub">${esc(b.author)} · ${b.year}</p><p>${esc(b.description)}</p>`;
+        $('comments').innerHTML = data.comments.length === 0
+            ? '<p class="meta">Відгуків ще немає.</p>'
+            : data.comments.map(c => `<div class="comment">
+                <div class="body"><div class="meta"><b>${esc(c.author)}</b> · #${c.id} · ${fmt(c.createdAt)}</div>
+                <div class="text">${esc(c.text)}</div></div>
+                <div><button class="danger" data-id="${c.id}"
+                     title="${c.deletable ? 'Видалити' : 'Минуло більше 24 годин'}">Видалити</button></div>
+              </div>`).join('');
+    }
+
+    $('comments').addEventListener('click', async e => {
+        const id = e.target.dataset && e.target.dataset.id;
+        if (!id) return;
+        const r = await fetch(`${api}/comments/${id}`, {method: 'DELETE'});
+        if (r.status === 204) { show('Відгук видалено.', true); await load(); }
+        else show(await errorText(r), false);
+    });
+
+    $('form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const r = await fetch(`${api}/comments`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+            body: JSON.stringify({author: $('author').value, text: $('text').value})
+        });
+        if (r.status === 201) { $('form').reset(); show('Відгук додано.', true); await load(); }
+        else show(await errorText(r), false);
+    });
+
+    load();
+</script>
+</body>
+</html>
