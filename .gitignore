@@ -9,3 +9,7 @@ data/
 # Word-файли звітів (у репозиторії лише PDF)
 *.docx
 ~$*
+
+# службові файли скриптів запуску
+versions.txt
+env-check.txt

@@ -1,4 +1,5 @@
-# Downloads portable JDK 21 (Eclipse Temurin) and Apache Maven 3.9.11 into ..\tools (no install, no admin)
+# Downloads portable JDK 21 (Eclipse Temurin) and Apache Maven 3.9.11 into ..\..\tools
+# (folder next to the repository, not inside it; no install, no admin)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -6,7 +7,8 @@ $log = Join-Path $PSScriptRoot 'setup.log'
 function Log($m) { $line = "$(Get-Date -Format HH:mm:ss) $m"; Write-Host $line; Add-Content -Path $log -Value $line -Encoding UTF8 }
 Set-Content -Path $log -Value '' -Encoding UTF8
 try {
-    $tools = Join-Path (Split-Path $PSScriptRoot -Parent) 'tools'
+    $repo  = Split-Path $PSScriptRoot -Parent
+    $tools = Join-Path (Split-Path $repo -Parent) 'tools'
     New-Item -ItemType Directory -Force -Path $tools | Out-Null
     Log "Tools dir: $tools"
 
