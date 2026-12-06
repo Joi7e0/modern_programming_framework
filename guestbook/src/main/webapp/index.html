@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Книга відгуків</title>
+    <style>
+        :root { --accent: #2f6fdf; --border: #d9dde3; --muted: #6b7280; }
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+               max-width: 720px; margin: 40px auto; padding: 0 16px; color: #1f2937; }
+        h1 { margin-bottom: 4px; }
+        .sub { color: var(--muted); margin-top: 0; }
+        form { border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 24px 0; }
+        label { display: block; font-weight: 600; margin: 10px 0 4px; }
+        input, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+                          border-radius: 6px; font: inherit; }
+        textarea { min-height: 90px; resize: vertical; }
+        .counter { font-size: 12px; color: var(--muted); text-align: right; }
+        button { margin-top: 12px; background: var(--accent); color: #fff; border: 0;
+                 padding: 9px 18px; border-radius: 6px; font: inherit; cursor: pointer; }
+        button:disabled { opacity: .6; cursor: default; }
+        #msg { margin-top: 10px; min-height: 1.2em; }
+        #msg.err { color: #b91c1c; } #msg.ok { color: #15803d; }
+        ul { list-style: none; padding: 0; }
+        li { border-bottom: 1px solid var(--border); padding: 12px 0; }
+        .meta { font-size: 13px; color: var(--muted); }
+        .meta b { color: #111827; }
+        .text { white-space: pre-wrap; margin-top: 4px; }
+
+        /* Темна тема — вмикається автоматично за налаштуваннями системи/браузера */
+        @media (prefers-color-scheme: dark) {
+            :root { --accent: #4c8dff; --border: #30363d; --muted: #8b949e; color-scheme: dark; }
+            body { background: #0d1117; color: #e6edf3; }
+            input, textarea { background: #161b22; color: #e6edf3; }
+            .meta b { color: #e6edf3; }
+            #msg.err { color: #f87171; } #msg.ok { color: #4ade80; }
+        }
+    </style>
+</head>
+<body>
+<h1>Книга відгуків</h1>
+<p class="sub">Jakarta Servlet · Jetty 11 · H2 (JDBC)</p>
+
+<form id="form">
+    <label for="author">Автор</label>
+    <input id="author" name="author" maxlength="64" required>
+    <div class="counter"><span id="authorCount">0</span>/64</div>
+
+    <label for="text">Відгук</label>
+    <textarea id="text" name="text" maxlength="1000" required></textarea>
+    <div class="counter"><span id="textCount">0</span>/1000</div>
+
+    <button type="submit" id="submit">Надіслати</button>
+    <div id="msg"></div>
+</form>
+
+<h2>Відгуки</h2>
+<ul id="list"><li class="meta">Завантаження…</li></ul>
+
+<script>
+    // Відносний шлях — працює і з контекстом "/", і з "/<artifactId>"
+    const API = 'comments';
+
+    const form = document.getElementById('form');
+    const list = document.getElementById('list');
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('submit');
+
+    for (const [id, counter] of [['author', 'authorCount'], ['text', 'textCount']]) {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () =>
+            document.getElementById(counter).textContent = el.value.length);
+    }
+
+    function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    async function load() {
+        try {
+            const r = await fetch(API, { headers: { 'Accept': 'application/json' } });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            const data = await r.json();
+            list.innerHTML = data.length === 0
+                ? '<li class="meta">Поки що відгуків немає.</li>'
+                : data.map(c => `
+                    <li>
+                      <div class="meta"><b>${escapeHtml(c.author)}</b> · #${c.id} · ${escapeHtml(c.createdAt.replace('T', ' '))}</div>
+                      <div class="text">${escapeHtml(c.text)}</div>
+                    </li>`).join('');
+        } catch (e) {
+            list.innerHTML = `<li class="meta">Не вдалося завантажити відгуки (${escapeHtml(e.message)})</li>`;
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        btn.disabled = true;
+        msg.className = ''; msg.textContent = '';
+        try {
+            const r = await fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+                body: new URLSearchParams(new FormData(form))
+            });
+            if (r.status === 204) {
+                form.reset();
+                document.getElementById('authorCount').textContent = 0;
+                document.getElementById('textCount').textContent = 0;
+                msg.className = 'ok'; msg.textContent = 'Дякуємо! Відгук додано.';
+                await load();
+            } else {
+                let err = 'HTTP ' + r.status;
+                try { err = (await r.json()).error || err; } catch (_) {}
+                msg.className = 'err';
+                msg.textContent = (r.status === 400 ? 'Помилка валідації: ' : 'Помилка сервера: ') + err;
+            }
+        } catch (err) {
+            msg.className = 'err'; msg.textContent = 'Мережева помилка: ' + err.message;
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+    load();
+</script>
+</body>
+</html>

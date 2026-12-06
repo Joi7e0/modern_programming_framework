@@ -5,4 +5,7 @@ data/
 *.iml
 .vscode/
 .DS_Store
-.docx
+
+# Word-файли звітів (у репозиторії лише PDF)
+*.docx
+~$*
