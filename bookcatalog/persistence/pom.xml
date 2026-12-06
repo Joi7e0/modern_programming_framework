@@ -12,7 +12,7 @@
 
     <artifactId>persistence</artifactId>
     <packaging>jar</packaging>
-    <name>persistence: JDBC/H2-адаптери портів</name>
+    <name>persistence: JDBC/H2 adapters</name>
 
     <dependencies>
         <!-- persistence реалізує порти з core -->

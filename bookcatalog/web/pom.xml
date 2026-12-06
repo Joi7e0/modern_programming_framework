@@ -12,7 +12,7 @@
 
     <artifactId>web</artifactId>
     <packaging>war</packaging>
-    <name>web: HTTP-рівень (Servlet API)</name>
+    <name>web: HTTP layer (Servlet API)</name>
 
     <dependencies>
         <dependency>

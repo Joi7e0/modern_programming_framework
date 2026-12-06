@@ -29,3 +29,12 @@ td.year { width: 70px; color: var(--muted); }
 label { display: block; font-weight: 600; margin: 8px 0 4px; }
 form input, form textarea { width: 100%; }
 textarea { min-height: 80px; resize: vertical; }
+
+/* Темна тема — вмикається автоматично за налаштуваннями системи/браузера */
+@media (prefers-color-scheme: dark) {
+    :root { --accent: #4c8dff; --border: #30363d; --muted: #8b949e; --err: #f87171; --ok: #4ade80; color-scheme: dark; }
+    body { background: #0d1117; color: #e6edf3; }
+    input, select, textarea { background: #161b22; color: #e6edf3; }
+    button.secondary { background: #21262d; color: #e6edf3; }
+    button.danger { background: #3b1219; color: #f87171; }
+}

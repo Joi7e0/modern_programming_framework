@@ -57,6 +57,9 @@ public class BooksController extends ApiController {
             listBooks(req, resp);
         } else if (path.size() == 1) {
             long id = parseId(path.get(0), "book id");
+            // Одна адреса віддає і HTML, і JSON: без Vary браузер може взяти з кешу не той варіант
+            resp.setHeader("Vary", "Accept");
+            resp.setHeader("Cache-Control", "no-store");
             if (wantsHtml(req)) {
                 catalog.getBook(id); // 404 ще до віддачі сторінки
                 req.getRequestDispatcher("/book.html").forward(req, resp);

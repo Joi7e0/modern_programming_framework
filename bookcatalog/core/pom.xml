@@ -12,7 +12,7 @@
 
     <artifactId>core</artifactId>
     <packaging>jar</packaging>
-    <name>core: домен, порти, сервіси</name>
+    <name>core: domain, ports, services</name>
 
     <!-- Жодних залежностей від Servlet API, JDBC-драйверів чи логування:
          доменний шар — чиста Java. -->

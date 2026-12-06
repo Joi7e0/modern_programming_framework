@@ -46,7 +46,7 @@
     }
 
     async function load() {
-        const r = await fetch(api, {headers: {Accept: 'application/json'}});
+        const r = await fetch(api, {headers: {Accept: 'application/json'}, cache: 'no-store'});
         if (!r.ok) { $('book').innerHTML = `<p class="msg err">${esc(await errorText(r))}</p>`; return; }
         const data = await r.json();
         const b = data.book;
