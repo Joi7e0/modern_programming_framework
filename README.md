@@ -1,8 +1,9 @@
 # Сучасні фреймворки програмування
 
-Практичні завдання з розробки веб-застосунків на Java (Jakarta Servlet, Maven, Jetty, JDBC/H2).
+Практичні завдання з розробки веб-застосунків на Java (Jakarta Servlet, Javalin, Maven, Jetty, JDBC/H2).
 
-**Студент:** Гаврилов М. А. · **Група:** ІН.м-62 · **Викладач:** [П'ятаченко Владислав Юрійович]
+**Студент:** Гаврилов М. А. · **Група:** ІН.м-62 · **Викладач:** П'ятаченко Владислав Юрійович
+**Відеоуроки:** [Плейлист на YouTube](https://www.youtube.com/playlist?list=PLL7moOBKwnWzkdIkVD-bRsouxyARK7qLu)
 
 ## Завдання
 
@@ -10,19 +11,22 @@
 |---|---|---|---|
 | 1 | Базовий додаток «Книга відгуків» (Maven + Jetty + JDBC/H2) | [guestbook](guestbook/) | [PDF](Zvit_Katalog/lab_1.pdf) |
 | 2 | Трирівнева архітектура: core / persistence / web, ArchUnit | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_2.pdf) |
+| 3 | Мікрофреймворк Javalin: маршрути, Context, middleware (гілка `lab3-javalin`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_3.pdf) |
 
 Опис, ендпоїнти і деталі кожного завдання — у README його каталогу.
 
 ## Середовище
 
-JDK 21 · Maven 3.9 · Jetty 11 · H2 2.3 · Jackson 2.18 · SLF4J + Logback · JUnit 5 · ArchUnit 1.3
+JDK 21 · Maven 3.9 · Jetty 11 · H2 2.3 · Jackson 2.18 · SLF4J + Logback · JUnit 5 · ArchUnit 1.3 · Javalin 6.7
 
 ## Запуск
 
-```bash
-cd guestbook              # або cd bookcatalog
-mvn clean install         # збирання і тести
-mvn jetty:run             # для bookcatalog: mvn -pl web jetty:run
-```
+Кожна лаба запускається зі свого каталогу (на Windows — двічі клацнути відповідний `.bat`).
 
-Застосунок відкривається на http://localhost:8080/.
+| Лаба | Команди | `.bat` | Адреса |
+|---|---|---|---|
+| 1 | `cd guestbook` → `mvn jetty:run` | `run.bat` | http://localhost:8080/ |
+| 2 | `cd bookcatalog` → `mvn clean install` → `mvn -pl web jetty:run` | `test.bat`, `run.bat` | http://localhost:8080/ |
+| 3 | `git checkout lab3-javalin` → `cd bookcatalog` → `mvn install` → `mvn -pl web exec:java` | `run-javalin.bat` | http://localhost:7070/books |
+
+Лаби 1 і 2 використовують порт 8080, тож одночасно працює лише одна з них.

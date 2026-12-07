@@ -37,3 +37,16 @@ bookcatalog/
 ```
 
 Залежності йдуть лише до `core`; `web` бачить `persistence` тільки під час виконання.
+
+## Лаба 3. Javalin
+
+Той самий HTTP-рівень на мікрофреймворку Javalin 6.7.0: клас `sumdu.edu.ua.web.JavalinBookApp`, порт 7070.
+`core` і `persistence` не змінювались, версія на сервлетах лишилась поруч.
+
+```bash
+mvn install -DskipTests
+mvn -pl web exec:java      # або run-javalin.bat -> http://localhost:7070/books
+```
+
+Маршрути ті самі, що в таблиці API, плюс `GET /books/{id}/comments`.
+Перевірка маршрутів — файл `requests.http` (розширення REST Client у VS Code).

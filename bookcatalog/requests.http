@@ -1,0 +1,48 @@
+# Lab 3: Javalin routes check (VS Code extension "REST Client")
+# Start the server first: run-javalin.bat  ->  http://localhost:7070
+# Click "Send Request" above each request.
+
+@base = http://localhost:7070
+
+### 1. List of books: search (q), page, size, sort -> 200
+GET {{base}}/books?q=Martin&page=1&size=5&sort=year,desc
+
+### 2. Second page of the whole catalog -> 200
+GET {{base}}/books?page=2&size=5&sort=title
+
+### 3. One book with its comments (path parameter) -> 200
+GET {{base}}/books/1
+
+### 4. Unknown book -> 404
+GET {{base}}/books/999
+
+### 5. Path parameter is not a number -> 400
+GET {{base}}/books/abc
+
+### 6. Query parameter out of range -> 400
+GET {{base}}/books?size=100
+
+### 7. Add a comment (JSON body) -> 201
+# @name created
+POST {{base}}/books/2/comments
+Content-Type: application/json
+
+{"author": "Maksym", "text": "Checked via REST Client"}
+
+### 8. Delete the comment created above (within 24 h) -> 204
+DELETE {{base}}/books/2/comments/{{created.response.body.id}}
+
+### 9. Delete a comment older than 24 hours -> 409
+DELETE {{base}}/books/1/comments/1
+
+### 10. Validation error: empty author -> 400
+POST {{base}}/books/2/comments
+Content-Type: application/json
+
+{"author": "", "text": "x"}
+
+### 11. Malformed JSON -> 400
+POST {{base}}/books/2/comments
+Content-Type: application/json
+
+{"author": "Maksym",

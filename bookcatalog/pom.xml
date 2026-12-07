@@ -30,6 +30,8 @@
         <junit.version>5.11.3</junit.version>
         <archunit.version>1.3.0</archunit.version>
         <jetty.version>11.0.24</jetty.version>
+        <!-- Javalin 6.x: Jetty 11 (як у проєкті) і маршрути через app.get()/post()/delete() -->
+        <javalin.version>6.7.0</javalin.version>
     </properties>
 
     <dependencyManagement>
@@ -82,6 +84,11 @@
                 <version>${archunit.version}</version>
             </dependency>
             <dependency>
+                <groupId>io.javalin</groupId>
+                <artifactId>javalin</artifactId>
+                <version>${javalin.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>org.junit</groupId>
                 <artifactId>junit-bom</artifactId>
                 <version>${junit.version}</version>
@@ -131,6 +138,11 @@
                     <groupId>org.eclipse.jetty</groupId>
                     <artifactId>jetty-maven-plugin</artifactId>
                     <version>${jetty.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>3.5.0</version>
                 </plugin>
             </plugins>
         </pluginManagement>

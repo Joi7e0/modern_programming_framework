@@ -7,6 +7,8 @@
     </appender>
 
     <logger name="ua.edu.catalog" level="INFO"/>
+    <logger name="sumdu.edu.ua" level="INFO"/>
+    <logger name="io.javalin" level="INFO"/>
 
     <root level="WARN">
         <appender-ref ref="CONSOLE"/>

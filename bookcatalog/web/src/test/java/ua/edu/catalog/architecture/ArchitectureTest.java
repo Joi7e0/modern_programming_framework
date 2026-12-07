@@ -16,17 +16,19 @@ import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 /**
  * Архітектурні правила проєкту. Аналізуються класи всіх трьох модулів
  * (core і persistence потрапляють у classpath тестів web як залежності).
+ * Лаба 3: версія на Javalin (пакет sumdu.edu.ua.web) теж належить до шару web.
  */
-@AnalyzeClasses(packages = "ua.edu.catalog", importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(packages = {"ua.edu.catalog", "sumdu.edu.ua"}, importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
     private static final String CORE = "ua.edu.catalog.core..";
     private static final String PERSISTENCE = "ua.edu.catalog.persistence..";
     private static final String WEB = "ua.edu.catalog.web..";
+    private static final String JAVALIN_WEB = "sumdu.edu.ua.web..";
 
     @ArchTest
     static final ArchRule web_does_not_depend_on_persistence =
-            noClasses().that().resideInAPackage(WEB)
+            noClasses().that().resideInAnyPackage(WEB, JAVALIN_WEB)
                     .should().dependOnClassesThat().resideInAPackage(PERSISTENCE)
                     .because("web працює з даними лише через порти core");
 
@@ -41,7 +43,7 @@ class ArchitectureTest {
     static final ArchRule controllers_reside_only_in_web =
             classes().that().haveSimpleNameEndingWith("Controller")
                     .or().areAssignableTo(HttpServlet.class)
-                    .should().resideInAPackage(WEB);
+                    .should().resideInAnyPackage(WEB, JAVALIN_WEB);
 
     @ArchTest
     static final ArchRule repositories_reside_only_in_persistence =
@@ -56,7 +58,7 @@ class ArchitectureTest {
             layeredArchitecture().consideringOnlyDependenciesInLayers()
                     .layer("Core").definedBy(CORE)
                     .layer("Persistence").definedBy(PERSISTENCE)
-                    .layer("Web").definedBy(WEB)
+                    .layer("Web").definedBy(WEB, JAVALIN_WEB)
                     .whereLayer("Web").mayNotBeAccessedByAnyLayer()
                     .whereLayer("Persistence").mayNotBeAccessedByAnyLayer()
                     .whereLayer("Core").mayOnlyBeAccessedByLayers("Persistence", "Web");
