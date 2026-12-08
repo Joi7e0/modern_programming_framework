@@ -1,0 +1,26 @@
+# Налаштування застосунку (лаба 4). Spring Boot читає цей файл під час старту.
+
+spring:
+  application:
+    name: bookcatalog-boot
+  # DataSource і JdbcTemplate Spring Boot створює сам (автоконфігурація).
+  # ./data рахується від каталогу запуску: при mvn -pl boot spring-boot:run це bookcatalog/boot/data
+  datasource:
+    url: jdbc:h2:file:./data/catalog;AUTO_SERVER=TRUE
+    username: sa
+    password: ""
+
+server:
+  port: 8081
+
+# Власні параметри -> клас CatalogProperties
+catalog:
+  title: Каталог книг (Spring Boot)
+  owner: Гаврилов М. А., ІН.м-62
+  default-page-size: 5
+
+logging:
+  charset:
+    console: UTF-8
+  level:
+    ua.edu.catalog: INFO

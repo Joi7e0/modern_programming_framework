@@ -1,0 +1,42 @@
+# Lab 4: Spring Boot check (VS Code extension "REST Client")
+# Start the server first: run-boot.bat  ->  http://localhost:8081
+# Click "Send Request" above each request.
+
+@base = http://localhost:8081
+
+### 1. Settings from application.yaml + statistics -> 200
+GET {{base}}/info
+
+### 2. List of books: default page size comes from application.yaml -> 200
+GET {{base}}/books
+
+### 3. Search, page, size, sort -> 200
+GET {{base}}/books?q=Martin&page=1&size=5&sort=year,desc
+
+### 4. One book with its comments -> 200
+GET {{base}}/books/1
+
+### 5. Add a comment (JSON body) -> 201
+# @name created
+POST {{base}}/books/2/comments
+Content-Type: application/json
+
+{"author": "Maksym", "text": "Checked via Spring Boot"}
+
+### 6. Delete the comment created above (within 24 h) -> 204
+DELETE {{base}}/books/2/comments/{{created.response.body.id}}
+
+### 7. Delete a comment older than 24 hours -> 409
+DELETE {{base}}/books/1/comments/1
+
+### 8. Unknown book -> 404
+GET {{base}}/books/999
+
+### 9. Path parameter is not a number -> 400
+GET {{base}}/books/abc
+
+### 10. Validation error: empty author -> 400
+POST {{base}}/books/2/comments
+Content-Type: application/json
+
+{"author": "", "text": "x"}
