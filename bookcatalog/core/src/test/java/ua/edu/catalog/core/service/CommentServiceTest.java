@@ -90,4 +90,18 @@ class CommentServiceTest {
         Comment c = serviceAt(NOW).addComment(1, "Іван", "text");
         assertThrows(NotFoundException.class, () -> serviceAt(NOW).deleteComment(2, c.id()));
     }
+
+    @Test
+    void rejectsInvalidIds() {
+        CommentService service = serviceAt(NOW);
+        assertThrows(ValidationException.class, () -> service.addComment(0, "Іван", "text"));
+        assertThrows(ValidationException.class, () -> service.deleteComment(1, 0));
+        assertThrows(ValidationException.class, () -> service.deleteComment(-1, 5));
+    }
+
+    @Test
+    void modelsRequireMandatoryFields() {
+        assertThrows(NullPointerException.class, () -> new Book(1, null, "A", 2000, ""));
+        assertThrows(NullPointerException.class, () -> new Comment(1, 1, "A", "text", null));
+    }
 }

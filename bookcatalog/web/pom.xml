@@ -4,92 +4,68 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- Лаба 5: шар web - Spring Boot MVC. Батьківський POM Spring Boot дає версії Spring
+         і плагін spring-boot-maven-plugin. Модуль входить у збирання bookcatalog (../pom.xml). -->
     <parent>
-        <groupId>ua.edu.catalog</groupId>
-        <artifactId>bookcatalog</artifactId>
-        <version>1.0-SNAPSHOT</version>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.3</version>
+        <relativePath/>
     </parent>
 
+    <groupId>ua.edu.catalog</groupId>
     <artifactId>web</artifactId>
-    <packaging>war</packaging>
-    <name>web: HTTP layer (Servlet API)</name>
+    <version>1.0-SNAPSHOT</version>
+    <name>web: HTTP layer (Spring MVC)</name>
+
+    <properties>
+        <java.version>21</java.version>
+        <!-- та сама версія H2, що й у модулі persistence -->
+        <h2.version>2.3.232</h2.version>
+        <archunit.version>1.3.0</archunit.version>
+    </properties>
 
     <dependencies>
+        <!-- web працює лише з портами і сервісами core -->
         <dependency>
             <groupId>ua.edu.catalog</groupId>
             <artifactId>core</artifactId>
+            <version>${project.version}</version>
         </dependency>
-        <!-- runtime: JDBC-адаптери потрібні лише під час виконання (підключаються через ServiceLoader).
-             Код web не може навіть скомпілюватися з посиланням на класи persistence. -->
+        <!-- реалізація портів (JDBC/H2): лише runtime, підключається через ServiceLoader -->
         <dependency>
             <groupId>ua.edu.catalog</groupId>
             <artifactId>persistence</artifactId>
+            <version>${project.version}</version>
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Spring MVC + DispatcherServlet + вбудований Tomcat + Jackson -->
         <dependency>
-            <groupId>jakarta.servlet</groupId>
-            <artifactId>jakarta.servlet-api</artifactId>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.datatype</groupId>
-            <artifactId>jackson-datatype-jsr310</artifactId>
-        </dependency>
-        <!-- Лаба 3: мікрофреймворк Javalin (власний вбудований Jetty 11) -->
-        <dependency>
-            <groupId>io.javalin</groupId>
-            <artifactId>javalin</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-classic</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
-        <!-- архітектурні тести -->
         <dependency>
-            <groupId>com.tngtech.archunit</groupId>
-            <artifactId>archunit-junit5</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit</artifactId>
+            <version>${archunit.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
 
     <build>
-        <finalName>bookcatalog</finalName>
+        <finalName>bookcatalog-web</finalName>
         <plugins>
-            <!-- mvn -pl web exec:java  ->  запуск версії на Javalin (порт 7070) -->
+            <!-- mvn -pl web spring-boot:run  ->  http://localhost:8080 -->
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <configuration>
-                    <mainClass>sumdu.edu.ua.web.JavalinBookApp</mainClass>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-maven-plugin</artifactId>
-                <configuration>
-                    <webApp>
-                        <contextPath>/</contextPath>
-                    </webApp>
-                    <httpConnector>
-                        <port>8080</port>
-                    </httpConnector>
-                    <scan>0</scan>
-                </configuration>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
         </plugins>
     </build>

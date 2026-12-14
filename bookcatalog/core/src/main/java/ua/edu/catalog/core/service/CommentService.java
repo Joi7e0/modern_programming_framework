@@ -52,6 +52,9 @@ public class CommentService {
      * @throws BusinessRuleException  вікно у 24 години минуло
      */
     public Comment deleteComment(long bookId, long commentId) {
+        if (commentId <= 0) {
+            throw new ValidationException("comment id must be a positive number");
+        }
         catalog.getBook(bookId);
         Comment comment = comments.findById(commentId)
                 .filter(c -> c.bookId() == bookId)

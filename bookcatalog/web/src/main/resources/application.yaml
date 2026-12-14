@@ -1,0 +1,19 @@
+# Налаштування застосунку (лаба 5, Spring MVC)
+
+spring:
+  application:
+    name: bookcatalog-web
+
+server:
+  port: 8080
+
+catalog:
+  # ./data рахується від каталогу запуску: при mvn -pl web spring-boot:run це bookcatalog/web/data
+  db-url: jdbc:h2:file:./data/catalog;AUTO_SERVER=TRUE
+  default-page-size: 5
+
+logging:
+  charset:
+    console: UTF-8
+  level:
+    ua.edu.catalog: INFO
