@@ -14,5 +14,4 @@ data/
 versions.txt
 env-check.txt
 
-# лаба 7: логін і пароль пошти - лише локально
 mail.local.bat
