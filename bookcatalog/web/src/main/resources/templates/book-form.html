@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/header :: head(#{form.title})}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="content">
+    <h1 th:text="#{form.title}">Нова книга</h1>
+
+    <!-- form binding: th:object - об'єкт моделі "book", th:field - його поля -->
+    <form class="book-form" th:action="@{/books/add}" th:object="${book}" method="post" novalidate>
+        <div class="form-errors" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Помилка</p>
+        </div>
+
+        <label for="title" th:text="#{book.title}">Назва</label>
+        <input type="text" th:field="*{title}" th:errorclass="invalid">
+        <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Помилка</p>
+
+        <label for="author" th:text="#{book.author}">Автор</label>
+        <input type="text" th:field="*{author}" th:errorclass="invalid">
+        <p class="field-error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}">Помилка</p>
+
+        <label for="year" th:text="#{book.year}">Рік</label>
+        <input type="number" th:field="*{year}" th:errorclass="invalid">
+        <p class="field-error" th:if="${#fields.hasErrors('year')}" th:errors="*{year}">Помилка</p>
+
+        <label for="description" th:text="#{book.description}">Опис</label>
+        <textarea rows="4" th:field="*{description}" th:errorclass="invalid"></textarea>
+        <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Помилка</p>
+
+        <div class="actions">
+            <button type="submit" th:text="#{form.add}">Додати</button>
+            <a th:href="@{/books}" th:text="#{form.cancel}">Скасувати</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

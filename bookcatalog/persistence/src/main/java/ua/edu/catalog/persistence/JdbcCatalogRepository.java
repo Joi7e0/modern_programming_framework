@@ -11,6 +11,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -83,6 +85,31 @@ public class JdbcCatalogRepository implements CatalogRepositoryPort {
             }
         } catch (SQLException e) {
             throw new RepositoryException("Failed to load book " + id, e);
+        }
+    }
+
+    @Override
+    public Book save(String title, String author, int year, String description) {
+        String sql = "INSERT INTO books (title, author, pub_year, description) VALUES (?, ?, ?, ?)";
+        try (Connection c = ds.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, title);
+            ps.setString(2, author);
+            ps.setInt(3, year);
+            if (description == null) {
+                ps.setNull(4, Types.VARCHAR);
+            } else {
+                ps.setString(4, description);
+            }
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (!keys.next()) {
+                    throw new SQLException("No generated key returned");
+                }
+                return new Book(keys.getLong(1), title, author, year, description);
+            }
+        } catch (SQLException e) {
+            throw new RepositoryException("Failed to save book " + title, e);
         }
     }
 

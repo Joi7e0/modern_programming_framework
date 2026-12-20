@@ -31,4 +31,22 @@ class CatalogServiceTest {
         assertEquals("коб", CatalogService.normalizeQuery("  коб "));
         assertThrows(ValidationException.class, () -> CatalogService.normalizeQuery("x".repeat(101)));
     }
+
+    @Test
+    void addsBookWithTrimmedFields() {
+        Book b = service.addBook("  Енеїда ", " Іван Котляревський ", 1798, "   ");
+        assertEquals(2, b.id());
+        assertEquals("Енеїда", b.title());
+        assertEquals("Іван Котляревський", b.author());
+        assertNull(b.description());
+        assertEquals("Енеїда", service.getBook(2).title());
+    }
+
+    @Test
+    void rejectsInvalidBook() {
+        assertThrows(ValidationException.class, () -> service.addBook(" ", "A", 2000, null));
+        assertThrows(ValidationException.class, () -> service.addBook("T", "", 2000, null));
+        assertThrows(ValidationException.class, () -> service.addBook("T", "A", 0, null));
+        assertThrows(ValidationException.class, () -> service.addBook("t".repeat(201), "A", 2000, null));
+    }
 }

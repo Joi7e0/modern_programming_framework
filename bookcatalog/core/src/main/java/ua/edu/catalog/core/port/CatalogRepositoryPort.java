@@ -13,4 +13,7 @@ public interface CatalogRepositoryPort {
     Page<Book> search(String query, PageRequest request);
 
     Optional<Book> findById(long id);
+
+    /** Зберігає нову книгу і повертає її з присвоєним id. */
+    Book save(String title, String author, int year, String description);
 }

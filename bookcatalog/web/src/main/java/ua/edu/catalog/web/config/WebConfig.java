@@ -2,19 +2,18 @@ package ua.edu.catalog.web.config;
 
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.MediaType;
-import org.springframework.web.servlet.config.annotation.ContentNegotiationConfigurer;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import ua.edu.catalog.web.http.RequestLogInterceptor;
 
 /**
  * Конфігурація Spring MVC.
- * {@code @EnableWebMvc} вмикає анотаційний режим MVC: Spring реєструє HandlerMapping для
- * {@code @RequestMapping}, адаптери викликів контролерів і конвертери JSON.
- * Увага: з {@code @EnableWebMvc} автоконфігурація MVC від Spring Boot вимикається,
- * тому все потрібне (перехоплювачі, формат відповіді) налаштовуємо тут.
+ * {@code @EnableWebMvc} вмикає анотаційний режим MVC і вимикає автоконфігурацію MVC від Spring Boot,
+ * тому статичні файли і перехоплювачі налаштовуємо тут. Шаблони Thymeleaf знаходить
+ * ThymeleafViewResolver (його створює автоконфігурація Thymeleaf).
  */
 @Configuration
 @EnableWebMvc
@@ -30,12 +29,18 @@ public class WebConfig implements WebMvcConfigurer {
     /** Логування кожного запиту до контролерів. */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(requestLogInterceptor).addPathPatterns("/**");
+        registry.addInterceptor(requestLogInterceptor).addPathPatterns("/**").excludePathPatterns("/css/**");
     }
 
-    /** Застосунок без шару View: за замовчуванням відповідаємо JSON. */
+    /** Статичні файли (CSS) з src/main/resources/static. */
     @Override
-    public void configureContentNegotiation(ContentNegotiationConfigurer configurer) {
-        configurer.defaultContentType(MediaType.APPLICATION_JSON);
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        registry.addResourceHandler("/css/**").addResourceLocations("classpath:/static/css/");
+    }
+
+    /** Головна сторінка веде на список книг. */
+    @Override
+    public void addViewControllers(ViewControllerRegistry registry) {
+        registry.addRedirectViewController("/", "/books");
     }
 }

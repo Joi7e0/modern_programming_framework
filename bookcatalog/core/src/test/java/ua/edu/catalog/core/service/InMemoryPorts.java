@@ -36,6 +36,14 @@ final class InMemoryPorts {
         public Optional<Book> findById(long id) {
             return Optional.ofNullable(books.get(id));
         }
+
+        @Override
+        public Book save(String title, String author, int year, String description) {
+            long id = books.keySet().stream().mapToLong(Long::longValue).max().orElse(0) + 1;
+            Book b = new Book(id, title, author, year, description);
+            books.put(id, b);
+            return b;
+        }
     }
 
     static class Comments implements CommentRepositoryPort {

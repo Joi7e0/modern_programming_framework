@@ -70,4 +70,12 @@ class JdbcRepositoriesTest {
         assertFalse(comments.deleteById(saved.id()));
         assertTrue(comments.findById(saved.id()).isEmpty());
     }
+
+    @Test
+    void savesBook() {
+        Book saved = catalog.save("Енеїда", "Іван Котляревський", 1798, null);
+        assertTrue(saved.id() > 0);
+        assertEquals(saved, catalog.findById(saved.id()).orElseThrow());
+        assertEquals(16, catalog.search(null, PageRequest.of(1, 10, "title")).totalItems());
+    }
 }

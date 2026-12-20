@@ -1,11 +1,23 @@
-# Налаштування застосунку (лаба 5, Spring MVC)
+# Налаштування застосунку (лаба 6, Spring MVC + Thymeleaf)
 
 spring:
   application:
     name: bookcatalog-web
+  messages:
+    basename: messages
+    encoding: UTF-8
+    # невідома мова -> messages.properties (українська), а не мова Windows
+    fallback-to-system-locale: false
+  thymeleaf:
+    # шаблони перечитуються без перезапуску (зручно під час розробки)
+    cache: false
 
 server:
   port: 8080
+  servlet:
+    session:
+      # сесія лише через cookie: без ;jsessionid=... в адресі після redirect
+      tracking-modes: cookie
 
 catalog:
   # ./data рахується від каталогу запуску: при mvn -pl web spring-boot:run це bookcatalog/web/data

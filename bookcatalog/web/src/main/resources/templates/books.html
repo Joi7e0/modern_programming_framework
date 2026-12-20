@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/header :: head(#{books.title})}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="content">
+    <h1 th:text="#{books.title}">Книги</h1>
+
+    <!-- повідомлення після додавання книги (flash-атрибут) -->
+    <p class="flash" th:if="${addedTitle}" th:text="#{books.added(${addedTitle})}">Книгу додано</p>
+
+    <form class="search" th:action="@{/books}" method="get">
+        <input type="search" name="q" th:value="${q}" th:placeholder="#{books.search.placeholder}">
+        <select name="sort">
+            <option value="title" th:selected="${sort == 'title'}" th:text="#{sort.title}">За назвою</option>
+            <option value="author" th:selected="${sort == 'author'}" th:text="#{sort.author}">За автором</option>
+            <option value="year,desc" th:selected="${sort == 'year,desc'}" th:text="#{sort.year}">Спочатку нові</option>
+            <option value="id,desc" th:selected="${sort == 'id,desc'}" th:text="#{sort.added}">Нещодавно додані</option>
+        </select>
+        <button type="submit" th:text="#{books.search}">Шукати</button>
+    </form>
+
+    <!-- умовні елементи: порожня колекція або таблиця -->
+    <p class="empty" th:if="${page.items.isEmpty()}" th:text="#{books.empty}">Немає книг</p>
+
+    <table class="books" th:unless="${page.items.isEmpty()}">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th th:text="#{book.title}">Назва</th>
+            <th th:text="#{book.author}">Автор</th>
+            <th th:text="#{book.year}">Рік</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="b : ${page.items}">
+            <td th:text="${b.id}">1</td>
+            <td>
+                <strong th:text="${b.title}">Назва</strong>
+                <div class="desc" th:if="${b.description}" th:text="${b.description}">Опис</div>
+            </td>
+            <td th:text="${b.author}">Автор</td>
+            <td th:text="${b.year}">2000</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav class="pager" th:if="${page.totalPages > 1}">
+        <a th:if="${page.page > 1}" th:href="@{/books(q=${q},sort=${sort},page=${page.page - 1})}"
+           th:text="#{pager.prev}">Назад</a>
+        <span th:text="#{pager.info(${page.page}, ${page.totalPages}, ${page.totalItems})}">1 / 3</span>
+        <a th:if="${page.page < page.totalPages}" th:href="@{/books(q=${q},sort=${sort},page=${page.page + 1})}"
+           th:text="#{pager.next}">Далі</a>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

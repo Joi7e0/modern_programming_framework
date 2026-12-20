@@ -13,12 +13,14 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import ua.edu.catalog.core.error.BusinessRuleException;
 import ua.edu.catalog.core.error.NotFoundException;
 import ua.edu.catalog.core.error.ValidationException;
+import ua.edu.catalog.web.controller.api.BooksApiController;
+import ua.edu.catalog.web.controller.api.CommentsApiController;
 
 /**
- * Централізована обробка помилок для всіх контролерів:
- * виняток із core або Spring MVC -> HTTP-статус + JSON ApiError.
+ * Обробка помилок JSON API (/api/...): виняток із core або Spring MVC -> HTTP-статус + JSON ApiError.
+ * Помилки HTML-сторінок обробляє PageExceptionHandler.
  */
-@RestControllerAdvice
+@RestControllerAdvice(assignableTypes = {BooksApiController.class, CommentsApiController.class})
 public class ApiExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);

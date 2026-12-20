@@ -1,39 +1,35 @@
-# Lab 5: Spring MVC check (VS Code extension "REST Client")
-# Start the server first: run.bat  ->  http://localhost:8080
+# Lab 6: Thymeleaf pages and JSON API (VS Code extension "REST Client")
+# Start the server first: run.bat  ->  http://localhost:8080/books
 # The same requests with curl: curl-check.bat
 
 @base = http://localhost:8080
 
-### 1. List of books (JSON) -> 200
-GET {{base}}/books?q=Martin&page=1&size=5&sort=year,desc
+### 1. HTML page with the list of books, Ukrainian
+GET {{base}}/books
+Accept-Language: uk
 
-### 2. One book with its comments -> 200
-GET {{base}}/books/1
+### 2. The same page in English
+GET {{base}}/books
+Accept-Language: en
 
-### 3. Add a comment -> 201
+### 3. Add a book through the form (form fields, not JSON) -> 302 to /books
+POST {{base}}/books/add
+Content-Type: application/x-www-form-urlencoded
+
+title=Eneida&author=Ivan Kotliarevskyi&year=1798&description=Burlesque poem
+
+### 4. JSON API: list of books -> 200
+GET {{base}}/api/books?size=3
+
+### 5. JSON API: one book with comments -> 200
+GET {{base}}/api/books/1
+
+### 6. JSON API: add a comment -> 201
 # @name created
-POST {{base}}/comments
+POST {{base}}/api/comments
 Content-Type: application/json
 
 {"bookId": 2, "author": "Maksym", "text": "Checked via REST Client"}
 
-### 4. Comments of book 2 -> 200
-GET {{base}}/books/2/comments
-
-### 5. Delete the comment created above (within 24 h) -> 204
-DELETE {{base}}/books/2/comments/{{created.response.body.id}}
-
-### 6. Delete a comment older than 24 hours -> 409
-DELETE {{base}}/books/1/comments/1
-
-### 7. Unknown book -> 404
-GET {{base}}/books/999
-
-### 8. Path parameter is not a number -> 400
-GET {{base}}/books/abc
-
-### 9. No bookId in the body -> 400
-POST {{base}}/comments
-Content-Type: application/json
-
-{"author": "Maksym", "text": "no book"}
+### 7. JSON API: delete the comment created above -> 204
+DELETE {{base}}/api/books/2/comments/{{created.response.body.id}}

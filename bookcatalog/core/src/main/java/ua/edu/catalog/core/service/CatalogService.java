@@ -9,10 +9,15 @@ import ua.edu.catalog.core.port.CatalogRepositoryPort;
 
 import java.util.Objects;
 
-/** Сценарії роботи з каталогом: пошук з пагінацією та отримання книги. */
+/** Сценарії роботи з каталогом: пошук з пагінацією, отримання і додавання книги. */
 public class CatalogService {
 
     public static final int MAX_QUERY_LENGTH = 100;
+    public static final int TITLE_MAX = 200;
+    public static final int AUTHOR_MAX = 120;
+    public static final int DESCRIPTION_MAX = 2000;
+    public static final int YEAR_MIN = 1;
+    public static final int YEAR_MAX = 2100;
 
     private final CatalogRepositoryPort catalog;
 
@@ -31,6 +36,31 @@ public class CatalogService {
         }
         return catalog.findById(id)
                 .orElseThrow(() -> new NotFoundException("Book " + id + " not found"));
+    }
+
+    /** Додає книгу. Пробіли по краях обрізаються, порожній опис зберігається як null. */
+    public Book addBook(String title, String author, int year, String description) {
+        String t = required(title, "title", TITLE_MAX);
+        String a = required(author, "author", AUTHOR_MAX);
+        if (year < YEAR_MIN || year > YEAR_MAX) {
+            throw new ValidationException("year must be between " + YEAR_MIN + " and " + YEAR_MAX);
+        }
+        String d = description == null || description.isBlank() ? null : description.strip();
+        if (d != null && d.length() > DESCRIPTION_MAX) {
+            throw new ValidationException("description must be at most " + DESCRIPTION_MAX + " characters");
+        }
+        return catalog.save(t, a, year, d);
+    }
+
+    private static String required(String value, String field, int max) {
+        String v = value == null ? "" : value.strip();
+        if (v.isEmpty()) {
+            throw new ValidationException(field + " is required");
+        }
+        if (v.length() > max) {
+            throw new ValidationException(field + " must be at most " + max + " characters");
+        }
+        return v;
     }
 
     static String normalizeQuery(String query) {
