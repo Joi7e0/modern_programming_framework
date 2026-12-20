@@ -40,6 +40,8 @@ table.books { width: 100%; border-collapse: collapse; background: var(--card);
 .empty { padding: 24px; text-align: center; color: var(--muted); background: var(--card);
          border: 1px dashed var(--line); border-radius: 8px; }
 .flash { padding: 8px 12px; background: var(--ok-bg); color: var(--ok); border-radius: 6px; }
+.flash.warn { background: transparent; color: var(--err); border: 1px solid var(--err); }
+.flash.muted { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
 .pager { display: flex; gap: 16px; justify-content: center; margin-top: 16px; color: var(--muted); }
 
 .book-form { display: flex; flex-direction: column; gap: 4px; max-width: 520px; }

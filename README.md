@@ -1,6 +1,6 @@
 # Сучасні фреймворки програмування
 
-Практичні завдання з розробки веб-застосунків на Java (Jakarta Servlet, Javalin, Spring Boot, Spring MVC, Thymeleaf, Maven, Jetty, JDBC/H2).
+Практичні завдання з розробки веб-застосунків на Java (Jakarta Servlet, Javalin, Spring Boot, Spring MVC, Thymeleaf, FreeMarker, Maven, Jetty, JDBC/H2).
 
 **Студент:** Гаврилов М. А. · **Група:** ІН.м-62 · **Викладач:** П'ятаченко Владислав Юрійович
 **Відеоуроки:** [Плейлист на YouTube](https://www.youtube.com/playlist?list=PLL7moOBKwnWzkdIkVD-bRsouxyARK7qLu)
@@ -15,6 +15,7 @@
 | 4 | Spring Core & Boot: біни, DI, `@Bean`, `application.yaml` (гілка `lab4-spring`) | [bookcatalog/boot](bookcatalog/boot/) | [PDF](Zvit_Katalog/lab_4.pdf) |
 | 5 | Spring MVC: DispatcherServlet, `@RestController`, `@EnableWebMvc`, обробка помилок (гілка `lab5-mvc`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_5.pdf) |
 | 6 | Thymeleaf: шаблони, форма з form binding, фрагменти, локалізація (гілка `lab6-thymeleaf`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_6.pdf) |
+| 7 | FreeMarker: HTML-лист про нову книгу через Gmail SMTP (гілка `lab7-freemarker`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_7.pdf) |
 
 Опис, ендпоїнти і деталі кожного завдання — у README його каталогу.
 
@@ -34,5 +35,6 @@ JDK 21 · Maven 3.9 · Jetty 11 · H2 2.3 · Jackson 2.18 · SLF4J + Logback · 
 | 4 | `git checkout lab4-spring` → `cd bookcatalog` → `mvn install` → `mvn -pl boot spring-boot:run` | `run-boot.bat` | http://localhost:8081/info |
 | 5 | `git checkout lab5-mvc` → `cd bookcatalog` → `mvn install` → `mvn -pl web spring-boot:run` | `test.bat`, `run.bat`, `curl-check.bat` | http://localhost:8080/books |
 | 6 | `git checkout lab6-thymeleaf` → `cd bookcatalog` → `mvn install` → `mvn -pl web spring-boot:run` | `test.bat`, `run.bat`, `curl-check.bat` | http://localhost:8080/books |
+| 7 | як лаба 6 (гілка `lab7-freemarker`); пошта — `mail.local.bat` за зразком `mail.local.bat.example` | `test.bat`, `run.bat` | http://localhost:8080/books/add |
 
-Команди лаби 2 — для гілки `main`. Лаби 1, 2, 5 і 6 використовують порт 8080, тож одночасно працює лише одна з них.
+Команди лаби 2 — для гілки `main`. Лаби 1, 2, 5, 6 і 7 використовують порт 8080, тож одночасно працює лише одна з них.

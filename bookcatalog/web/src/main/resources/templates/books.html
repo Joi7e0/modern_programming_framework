@@ -9,6 +9,10 @@
 
     <!-- повідомлення після додавання книги (flash-атрибут) -->
     <p class="flash" th:if="${addedTitle}" th:text="#{books.added(${addedTitle})}">Книгу додано</p>
+    <!-- лаба 7: результат надсилання листа -->
+    <p class="flash" th:if="${mailStatus == 'sent'}" th:text="#{books.mail.sent}">Лист надіслано</p>
+    <p class="flash warn" th:if="${mailStatus == 'failed'}" th:text="#{books.mail.failed}">Лист не надіслано</p>
+    <p class="flash muted" th:if="${mailStatus == 'disabled'}" th:text="#{books.mail.disabled}">Пошту вимкнено</p>
 
     <form class="search" th:action="@{/books}" method="get">
         <input type="search" name="q" th:value="${q}" th:placeholder="#{books.search.placeholder}">

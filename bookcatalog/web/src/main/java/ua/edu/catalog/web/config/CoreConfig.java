@@ -37,7 +37,8 @@ public class CoreConfig {
 
     @Bean
     public Clock clock() {
-        return Clock.systemUTC();
+        // часовий пояс системи: потрібен для дати «Додано» в листі; правило 24 годин працює з Instant
+        return Clock.systemDefaultZone();
     }
 
     @Bean

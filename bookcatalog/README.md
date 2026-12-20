@@ -4,7 +4,8 @@
 Правила архітектури перевіряє ArchUnit.
 
 Гілки: `main` — лаба 2 (сервлети), `lab3-javalin` — Javalin, `lab4-spring` — Spring Boot (модуль `boot`),
-`lab5-mvc` — Spring MVC (JSON), `lab6-thymeleaf` — лаба 6: сторінки на Thymeleaf.
+`lab5-mvc` — Spring MVC (JSON), `lab6-thymeleaf` — сторінки на Thymeleaf,
+`lab7-freemarker` — лаба 7: лист про нову книгу (FreeMarker + Gmail SMTP).
 
 ## Лаба 6. Thymeleaf
 
@@ -35,6 +36,28 @@ web/src/main/resources/
 
 Перевірка: `curl-check.bat` (JSON API і мова сторінки за `Accept-Language`) або `requests.http` (REST Client у VS Code).
 
+## Лаба 7. FreeMarker і лист через Gmail
+
+Після додавання книги через форму `/books/add` застосунок надсилає HTML-лист «Нова книга в каталозі».
+Сторінки лишаються на Thymeleaf, FreeMarker використовується лише для листа.
+
+| Файл | Роль |
+|---|---|
+| `web/.../mail/EmailFreemarkerConfig` | окрема конфігурація FreeMarker, шаблони з `resources/mail-templates/` |
+| `web/.../mail/EmailTemplateProcessor` | рендерить `.ftl` з моделлю в HTML |
+| `web/.../mail/MailService` | модель листа, `MimeMessageHelper`, надсилання через `JavaMailSender` |
+| `web/src/main/resources/mail-templates/new_book.ftl` | шаблон листа: змінні, «Раритетне видання!» (`<#if>`), логотип, футер |
+| `web/src/main/resources/static/img/logo.png` | логотип, у листі — через raw-URL з GitHub |
+
+Налаштування пошти (Gmail, потрібен App Password):
+
+1. Скопіювати `mail.local.bat.example` у `mail.local.bat` і вписати `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_TO`.
+2. `mail.local.bat` є в `.gitignore` і в репозиторій не потрапляє; `run.bat` читає його сам.
+3. Без `mail.local.bat` книга додається, а надсилання листа просто вимкнене.
+
+Якщо SMTP відмовив (неправильний пароль, немає мережі), книга все одно зберігається,
+на сторінці з'являється попередження, а причина — у лозі (`run.log`).
+
 ## Структура
 
 ```
@@ -42,7 +65,7 @@ bookcatalog/
 ├── pom.xml            # parent: модулі core, persistence, web
 ├── core/              # домен: Book, Comment, Page, порти, сервіси (пошук, додавання книги, відгуки)
 ├── persistence/       # JDBC/H2: схема, репозиторії (реалізація портів)
-└── web/               # Spring MVC + Thymeleaf: контролери, шаблони, JSON API, обробка помилок, тести
+└── web/               # Spring MVC + Thymeleaf + FreeMarker-листи: контролери, шаблони, JSON API, пошта, тести
 ```
 
 Залежності йдуть лише до `core`; `web` бачить `persistence` тільки під час виконання.

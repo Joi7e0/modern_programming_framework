@@ -1,4 +1,4 @@
-# Налаштування застосунку (лаба 6, Spring MVC + Thymeleaf)
+# Налаштування застосунку (лаба 7: Spring MVC + Thymeleaf, листи через FreeMarker і Gmail SMTP)
 
 spring:
   application:
@@ -11,6 +11,25 @@ spring:
   thymeleaf:
     # шаблони перечитуються без перезапуску (зручно під час розробки)
     cache: false
+  # FreeMarker використовується лише для листів (EmailFreemarkerConfig, mail-templates/),
+  # тому його обробник сторінок вимкнено: сторінки рендерить Thymeleaf
+  freemarker:
+    enabled: false
+    template-loader-path: classpath:/templates/
+    charset: UTF-8
+  # Gmail SMTP. Логін, App Password і адресат - зі змінних середовища (mail.local.bat), не з git
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      "[mail.smtp.auth]": true
+      "[mail.smtp.starttls.enable]": true
+      "[mail.smtp.connectiontimeout]": 10000
+      "[mail.smtp.timeout]": 10000
+      "[mail.smtp.writetimeout]": 10000
 
 server:
   port: 8080
@@ -23,6 +42,10 @@ catalog:
   # ./data рахується від каталогу запуску: при mvn -pl web spring-boot:run це bookcatalog/web/data
   db-url: jdbc:h2:file:./data/catalog;AUTO_SERVER=TRUE
   default-page-size: 5
+  mail:
+    # кому надсилати лист про нову книгу
+    to: ${MAIL_TO:}
+    catalog-url: http://localhost:8080/books
 
 logging:
   charset:
