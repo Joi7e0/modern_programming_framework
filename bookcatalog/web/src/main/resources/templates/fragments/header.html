@@ -13,6 +13,7 @@
     <nav class="menu">
         <a th:href="@{/books}" th:text="#{nav.books}">Книги</a>
         <a th:href="@{/books/add}" th:text="#{nav.add}">Додати книгу</a>
+        <a th:href="@{/users}" th:text="#{nav.users}">Користувачі</a>
     </nav>
     <div class="lang" th:with="lang=${#locale.language}">
         <a href="?lang=uk" th:classappend="${lang == 'uk'} ? 'active'">UA</a>

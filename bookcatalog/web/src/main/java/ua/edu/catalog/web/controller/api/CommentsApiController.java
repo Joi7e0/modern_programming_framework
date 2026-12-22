@@ -34,8 +34,12 @@ public class CommentsApiController {
         if (body.bookId() == null) {
             throw new ValidationException("bookId is required");
         }
-        Comment c = comments.addComment(body.bookId(), body.author(), body.text());
-        log.info("Comment created id={} bookId={} length={}", c.id(), c.bookId(), c.text().length());
+        if (body.userId() == null) {
+            throw new ValidationException("userId is required");
+        }
+        Comment c = comments.addComment(body.bookId(), body.userId(), body.text());
+        log.info("Comment created id={} bookId={} userId={} length={}", c.id(), c.bookId(), c.userId(),
+                c.text().length());
         URI location = URI.create("/api/books/" + c.bookId() + "/comments/" + c.id());
         return ResponseEntity.created(location).body(CommentView.of(c, comments.canDelete(c)));
     }

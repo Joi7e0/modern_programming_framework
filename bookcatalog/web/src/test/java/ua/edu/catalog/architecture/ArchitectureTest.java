@@ -9,6 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RestController;
 import ua.edu.catalog.core.port.CatalogRepositoryPort;
 import ua.edu.catalog.core.port.CommentRepositoryPort;
+import ua.edu.catalog.core.port.UserRepositoryPort;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.constructors;
@@ -65,7 +66,28 @@ class ArchitectureTest {
         classes().that().haveSimpleNameEndingWith("Repository")
                 .or().implement(CatalogRepositoryPort.class)
                 .or().implement(CommentRepositoryPort.class)
+                .or().implement(UserRepositoryPort.class)
                 .should().resideInAPackage(PERSISTENCE)
+                .check(classes);
+    }
+
+    /** Лаба 8: JDBC-коду немає в жодному модулі - лише JPA/Hibernate і Spring Data. */
+    @Test
+    void noJdbcInAnyModule() {
+        noClasses().that().resideInAnyPackage(CORE, PERSISTENCE, WEB)
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "java.sql..", "javax.sql..", "org.springframework.jdbc..", "org.h2..")
+                .because("доступ до даних - лише через JPA/Hibernate (Spring Data)")
+                .check(classes);
+    }
+
+    /** Лаба 8: сутності JPA не виходять за межі persistence - core і web працюють з моделями core. */
+    @Test
+    void jpaStaysInPersistence() {
+        noClasses().that().resideInAnyPackage(CORE, WEB)
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "jakarta.persistence..", "org.springframework.data..", "org.hibernate..")
+                .because("сутності і репозиторії Spring Data - деталь реалізації шару persistence")
                 .check(classes);
     }
 

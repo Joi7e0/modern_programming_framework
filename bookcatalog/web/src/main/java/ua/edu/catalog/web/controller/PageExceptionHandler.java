@@ -12,7 +12,7 @@ import ua.edu.catalog.core.error.NotFoundException;
 import ua.edu.catalog.core.error.ValidationException;
 
 /** Помилки HTML-сторінок: замість JSON показуємо шаблон templates/error.html. */
-@ControllerAdvice(assignableTypes = BooksController.class)
+@ControllerAdvice(assignableTypes = {BooksController.class, UsersController.class})
 public class PageExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(PageExceptionHandler.class);

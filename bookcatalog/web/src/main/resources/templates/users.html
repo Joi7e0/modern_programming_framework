@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/header :: head(#{users.title})}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<!-- Лаба 8: список користувачів з посиланнями на їхні коментарі -->
+<main class="content">
+    <h1 th:text="#{users.title}">Користувачі</h1>
+
+    <table class="books">
+        <thead>
+        <tr>
+            <th>#</th>
+            <th th:text="#{users.username}">Ім'я</th>
+            <th th:text="#{users.role}">Роль</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.id}">1</td>
+            <td><strong th:text="${u.username}">user</strong></td>
+            <td th:text="${u.role}">USER</td>
+            <td><a th:href="@{/users/{id}/comments(id=${u.id})}" th:text="#{users.comments}">Коментарі</a></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

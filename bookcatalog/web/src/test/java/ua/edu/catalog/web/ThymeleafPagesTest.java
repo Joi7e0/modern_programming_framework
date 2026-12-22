@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /** Сторінки Thymeleaf: список (th:each, th:if), форма (form binding), локалізація за Accept-Language. */
-@SpringBootTest(properties = "catalog.db-url=jdbc:h2:mem:webtest;DB_CLOSE_DELAY=-1")
+@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:webtest;DB_CLOSE_DELAY=-1")
 class ThymeleafPagesTest {
 
     @Autowired

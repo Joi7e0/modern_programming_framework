@@ -49,4 +49,12 @@ class CatalogServiceTest {
         assertThrows(ValidationException.class, () -> service.addBook("T", "A", 0, null));
         assertThrows(ValidationException.class, () -> service.addBook("t".repeat(201), "A", 2000, null));
     }
+
+    @Test
+    void deletesBook() {
+        Book removed = service.deleteBook(1);
+        assertEquals("Кобзар", removed.title());
+        assertThrows(NotFoundException.class, () -> service.getBook(1));
+        assertThrows(NotFoundException.class, () -> service.deleteBook(1));
+    }
 }

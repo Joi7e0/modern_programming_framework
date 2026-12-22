@@ -6,15 +6,18 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-/** Вихідний порт для відгуків. Реалізація — у модулі persistence. */
+/** Вихідний порт для відгуків. Реалізація - у модулі persistence (JPA). */
 public interface CommentRepositoryPort {
 
     /** Відгуки книги, найновіші першими. */
     List<Comment> findByBookId(long bookId);
 
+    /** Відгуки користувача, найновіші першими. */
+    List<Comment> findByUserId(long userId);
+
     Optional<Comment> findById(long id);
 
-    Comment save(long bookId, String author, String text, Instant createdAt);
+    Comment save(long bookId, long userId, String text, Instant createdAt);
 
     boolean deleteById(long id);
 }

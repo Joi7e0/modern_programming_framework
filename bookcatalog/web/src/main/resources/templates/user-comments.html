@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/header :: head(#{user.comments.title(${username})})}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<!-- Лаба 8: сторінка коментарів користувача (GET /users/{id}/comments) -->
+<main class="content">
+    <h1 th:text="#{user.comments.title(${username})}">Коментарі користувача: user</h1>
+    <p class="meta" th:text="#{user.comments.summary(${user.role}, ${#lists.size(comments)})}">USER &middot; 0</p>
+
+    <p class="empty" th:if="${comments.isEmpty()}" th:text="#{user.comments.empty}">Користувач ще не писав відгуків</p>
+
+    <ul class="comments" th:unless="${comments.isEmpty()}">
+        <li th:each="c : ${comments}">
+            <div class="comment-head">
+                <strong th:text="${@dates.format(c.createdAt)}">2026-12-22 10:00</strong>
+            </div>
+            <p th:text="${c.text}">Текст</p>
+            <p class="muted">
+                <span th:text="#{user.comments.book}">Книга:</span>
+                <a th:href="@{/books/{id}(id=${c.bookId})}" th:text="${c.bookTitle} + ' (#' + ${c.bookId} + ')'">Book #1</a>
+            </p>
+        </li>
+    </ul>
+
+    <p><a th:href="@{/users}" th:text="#{users.back}">До списку користувачів</a></p>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

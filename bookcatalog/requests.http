@@ -1,4 +1,4 @@
-# Lab 6: Thymeleaf pages and JSON API (VS Code extension "REST Client")
+# Lab 6-8: Thymeleaf pages and JSON API (VS Code extension "REST Client")
 # Start the server first: run.bat  ->  http://localhost:8080/books
 # The same requests with curl: curl-check.bat
 
@@ -29,7 +29,15 @@ GET {{base}}/api/books/1
 POST {{base}}/api/comments
 Content-Type: application/json
 
-{"bookId": 2, "author": "Maksym", "text": "Checked via REST Client"}
+{"bookId": 2, "userId": 4, "text": "Checked via REST Client"}
 
 ### 7. JSON API: delete the comment created above -> 204
 DELETE {{base}}/api/books/2/comments/{{created.response.body.id}}
+
+### 8. Lab 8: page with the comments of user 1 (olena)
+GET {{base}}/users/1/comments
+Accept-Language: uk
+
+### 9. Lab 8: page of book 1 with its comments and the comment form
+GET {{base}}/books/1
+Accept-Language: uk

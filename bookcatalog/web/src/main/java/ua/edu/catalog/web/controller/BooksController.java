@@ -9,19 +9,25 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.edu.catalog.core.error.ValidationException;
 import ua.edu.catalog.core.model.Book;
+import ua.edu.catalog.core.model.Comment;
 import ua.edu.catalog.core.page.PageRequest;
 import ua.edu.catalog.core.service.CatalogService;
+import ua.edu.catalog.core.service.CommentService;
+import ua.edu.catalog.core.service.UserService;
 import ua.edu.catalog.web.form.BookForm;
+import ua.edu.catalog.web.form.CommentForm;
 import ua.edu.catalog.web.mail.MailService;
 
 /**
  * Сторінки каталогу (Thymeleaf). Методи повертають ім'я шаблону, а дані передають через Model.
+ * Лаба 8: сторінка книги з відгуками, форма відгуку, видалення книги. Дані - через сервіси core (JPA під ними).
  */
 @Controller
 @RequestMapping("/books")
@@ -31,12 +37,16 @@ public class BooksController {
     private static final String DEFAULT_SORT = "title";
 
     private final CatalogService catalog;
+    private final CommentService comments;
+    private final UserService users;
     private final MailService mailService;
     private final int pageSize;
 
-    public BooksController(CatalogService catalog, MailService mailService,
-                           @Value("${catalog.default-page-size:10}") int pageSize) {
+    public BooksController(CatalogService catalog, CommentService comments, UserService users,
+                           MailService mailService, @Value("${catalog.default-page-size:10}") int pageSize) {
         this.catalog = catalog;
+        this.comments = comments;
+        this.users = users;
         this.mailService = mailService;
         this.pageSize = pageSize;
     }
@@ -77,6 +87,50 @@ public class BooksController {
             return "book-form";
         }
         return "redirect:/books?sort=id,desc";
+    }
+
+    /** GET /books/{id} -> templates/book.html: книга, її відгуки і форма нового відгуку (лаба 8). */
+    @GetMapping("/{id}")
+    public String show(@PathVariable("id") long id, Model model) {
+        model.addAttribute("commentForm", new CommentForm());
+        fillBookPage(id, model);
+        return "book";
+    }
+
+    /** POST /books/{id}/comments: відгук від обраного користувача, redirect на сторінку книги. */
+    @PostMapping("/{id}/comments")
+    public String addComment(@PathVariable("id") long id,
+                             @Valid @ModelAttribute("commentForm") CommentForm form, BindingResult result,
+                             Model model, RedirectAttributes redirect) {
+        if (result.hasErrors()) {
+            fillBookPage(id, model);
+            return "book";
+        }
+        try {
+            Comment c = comments.addComment(id, form.getUserId(), form.getText());
+            log.info("Comment created id={} bookId={} user='{}'", c.id(), c.bookId(), c.author());
+            redirect.addFlashAttribute("commentAdded", c.author());
+        } catch (ValidationException e) {
+            result.reject("comment.invalid", e.getMessage());
+            fillBookPage(id, model);
+            return "book";
+        }
+        return "redirect:/books/" + id;
+    }
+
+    /** POST /books/{id}/delete: видаляє книгу разом з відгуками (CascadeType.ALL), redirect на список. */
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable("id") long id, RedirectAttributes redirect) {
+        Book b = catalog.deleteBook(id);
+        log.info("Book deleted id={} title='{}'", b.id(), b.title());
+        redirect.addFlashAttribute("deletedTitle", b.title());
+        return "redirect:/books";
+    }
+
+    private void fillBookPage(long id, Model model) {
+        model.addAttribute("book", catalog.getBook(id));
+        model.addAttribute("comments", comments.listComments(id));
+        model.addAttribute("users", users.findAll());
     }
 
     /** Лист не повинен ламати додавання книги: помилку SMTP лише логуємо і показуємо попередження. */

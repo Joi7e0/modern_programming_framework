@@ -13,6 +13,8 @@
     <p class="flash" th:if="${mailStatus == 'sent'}" th:text="#{books.mail.sent}">Лист надіслано</p>
     <p class="flash warn" th:if="${mailStatus == 'failed'}" th:text="#{books.mail.failed}">Лист не надіслано</p>
     <p class="flash muted" th:if="${mailStatus == 'disabled'}" th:text="#{books.mail.disabled}">Пошту вимкнено</p>
+    <!-- лаба 8: книгу видалено разом з відгуками -->
+    <p class="flash" th:if="${deletedTitle}" th:text="#{books.deleted(${deletedTitle})}">Книгу видалено</p>
 
     <form class="search" th:action="@{/books}" method="get">
         <input type="search" name="q" th:value="${q}" th:placeholder="#{books.search.placeholder}">
@@ -41,7 +43,7 @@
         <tr th:each="b : ${page.items}">
             <td th:text="${b.id}">1</td>
             <td>
-                <strong th:text="${b.title}">Назва</strong>
+                <a th:href="@{/books/{id}(id=${b.id})}"><strong th:text="${b.title}">Назва</strong></a>
                 <div class="desc" th:if="${b.description}" th:text="${b.description}">Опис</div>
             </td>
             <td th:text="${b.author}">Автор</td>

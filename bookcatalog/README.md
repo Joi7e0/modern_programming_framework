@@ -5,7 +5,8 @@
 
 Гілки: `main` — лаба 2 (сервлети), `lab3-javalin` — Javalin, `lab4-spring` — Spring Boot (модуль `boot`),
 `lab5-mvc` — Spring MVC (JSON), `lab6-thymeleaf` — сторінки на Thymeleaf,
-`lab7-freemarker` — лаба 7: лист про нову книгу (FreeMarker + Gmail SMTP).
+`lab7-freemarker` — лаба 7: лист про нову книгу (FreeMarker + Gmail SMTP),
+`lab8-jpa` — лаба 8: JPA/Hibernate, Spring Data, Flyway, користувачі та їхні коментарі.
 
 ## Лаба 6. Thymeleaf
 
@@ -58,13 +59,31 @@ web/src/main/resources/
 Якщо SMTP відмовив (неправильний пароль, немає мережі), книга все одно зберігається,
 на сторінці з'являється попередження, а причина — у лозі (`run.log`).
 
+## Лаба 8. JPA, Hibernate, Flyway
+
+JDBC-код прибрано: дані читаються і пишуться через JPA/Hibernate і Spring Data. Схему БД створює Flyway.
+Порти лишаються в `core`, адаптери на Spring Data - у `persistence`, тому `core` не знає про JPA.
+
+| Що | Де |
+|---|---|
+| Сутності `BookEntity`, `UserEntity`, `CommentEntity` (`@OneToMany` / `@ManyToOne`, LAZY, `CascadeType.ALL`) | `persistence/.../entity` |
+| `BookRepository`, `UserRepository`, `CommentRepository` (`findByUserId`) | `persistence/.../repository` |
+| Адаптери портів core на Spring Data | `persistence/.../adapter` |
+| Міграції `V1__init.sql` (таблиці і ключі), `V2__test_data.sql` (15 книг, 4 користувачі, 8 відгуків) | `persistence/src/main/resources/db/migration` |
+| `@Transactional` (jakarta) у сервісах core | `core/.../service` |
+
+Нові сторінки: `/books/{id}` (книга, відгуки, форма відгуку, видалення книги), `/users`, `/users/{id}/comments`.
+H2 Console: http://localhost:8080/h2-console, JDBC URL `jdbc:h2:file:./data/library;AUTO_SERVER=TRUE`, користувач `sa`, пароль порожній.
+Нова база - файл `web/data/library.mv.db`; стара `web/data/catalog.mv.db` більше не використовується.
+Тестові користувачі: `olena`, `andriy`, `iryna`, `maksym` (у БД - хеш BCrypt пароля `password`).
+
 ## Структура
 
 ```
 bookcatalog/
 ├── pom.xml            # parent: модулі core, persistence, web
-├── core/              # домен: Book, Comment, Page, порти, сервіси (пошук, додавання книги, відгуки)
-├── persistence/       # JDBC/H2: схема, репозиторії (реалізація портів)
+├── core/              # домен: Book, Comment, User, Page, порти, сервіси (книги, відгуки, користувачі)
+├── persistence/       # JPA/Hibernate + Spring Data + Flyway (H2): сутності, репозиторії, адаптери портів, міграції
 └── web/               # Spring MVC + Thymeleaf + FreeMarker-листи: контролери, шаблони, JSON API, пошта, тести
 ```
 

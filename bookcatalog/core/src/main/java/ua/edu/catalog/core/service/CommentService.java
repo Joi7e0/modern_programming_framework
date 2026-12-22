@@ -6,6 +6,8 @@ import ua.edu.catalog.core.error.ValidationException;
 import ua.edu.catalog.core.model.Comment;
 import ua.edu.catalog.core.port.CommentRepositoryPort;
 
+import jakarta.transaction.Transactional;
+
 import java.time.Clock;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
@@ -14,35 +16,44 @@ import java.util.Objects;
 
 /**
  * Сценарії роботи з відгуками та їхні бізнес-правила:
- * валідація полів і видалення відгуку лише протягом 24 годин після створення.
+ * валідація тексту, автор - наявний користувач, видалення лише протягом 24 годин після створення.
  */
 public class CommentService {
 
-    public static final int AUTHOR_MAX = 64;
     public static final int TEXT_MAX = 1000;
     public static final Duration DELETE_WINDOW = Duration.ofHours(24);
 
     private final CommentRepositoryPort comments;
     private final CatalogService catalog;
+    private final UserService users;
     private final Clock clock;
 
-    public CommentService(CommentRepositoryPort comments, CatalogService catalog, Clock clock) {
+    public CommentService(CommentRepositoryPort comments, CatalogService catalog, UserService users, Clock clock) {
         this.comments = Objects.requireNonNull(comments, "comments");
         this.catalog = Objects.requireNonNull(catalog, "catalog");
+        this.users = Objects.requireNonNull(users, "users");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
+    /** Відгуки книги, найновіші першими. */
     public List<Comment> listComments(long bookId) {
         catalog.getBook(bookId); // 404, якщо книги немає
         return comments.findByBookId(bookId);
     }
 
-    public Comment addComment(long bookId, String author, String text) {
+    /** Відгуки користувача, найновіші першими (сторінка /users/{id}/comments). */
+    public List<Comment> getCommentsByUser(long userId) {
+        users.findById(userId); // 404, якщо користувача немає
+        return comments.findByUserId(userId);
+    }
+
+    @Transactional
+    public Comment addComment(long bookId, long userId, String text) {
         catalog.getBook(bookId);
-        String a = author == null ? "" : author.strip();
+        users.findById(userId);
         String t = text == null ? "" : text.strip();
-        validate(a, t);
-        return comments.save(bookId, a, t, clock.instant().truncatedTo(ChronoUnit.MILLIS));
+        validate(t);
+        return comments.save(bookId, userId, t, clock.instant().truncatedTo(ChronoUnit.MILLIS));
     }
 
     /**
@@ -51,6 +62,7 @@ public class CommentService {
      * @throws NotFoundException      книги/відгуку немає або відгук належить іншій книзі
      * @throws BusinessRuleException  вікно у 24 години минуло
      */
+    @Transactional
     public Comment deleteComment(long bookId, long commentId) {
         if (commentId <= 0) {
             throw new ValidationException("comment id must be a positive number");
@@ -80,13 +92,7 @@ public class CommentService {
         return Duration.between(comment.createdAt(), clock.instant());
     }
 
-    static void validate(String author, String text) {
-        if (author.isEmpty()) {
-            throw new ValidationException("author is required");
-        }
-        if (author.length() > AUTHOR_MAX) {
-            throw new ValidationException("author must be at most " + AUTHOR_MAX + " characters");
-        }
+    static void validate(String text) {
         if (text.isEmpty()) {
             throw new ValidationException("text is required");
         }
