@@ -6,6 +6,7 @@ import ua.edu.catalog.core.error.ValidationException;
 import ua.edu.catalog.core.model.Comment;
 import ua.edu.catalog.core.port.CommentRepositoryPort;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.transaction.Transactional;
 
 import java.time.Clock;
@@ -17,6 +18,7 @@ import java.util.Objects;
 /**
  * Сценарії роботи з відгуками та їхні бізнес-правила:
  * валідація тексту, автор - наявний користувач, видалення лише протягом 24 годин після створення.
+ * Лаба 9: писати відгуки можуть USER і ADMIN, видаляти - лише ADMIN (RolesAllowed).
  */
 public class CommentService {
 
@@ -48,6 +50,7 @@ public class CommentService {
     }
 
     @Transactional
+    @RolesAllowed({UserService.ROLE_USER, UserService.ROLE_ADMIN})
     public Comment addComment(long bookId, long userId, String text) {
         catalog.getBook(bookId);
         users.findById(userId);
@@ -63,6 +66,7 @@ public class CommentService {
      * @throws BusinessRuleException  вікно у 24 години минуло
      */
     @Transactional
+    @RolesAllowed(UserService.ROLE_ADMIN)
     public Comment deleteComment(long bookId, long commentId) {
         if (commentId <= 0) {
             throw new ValidationException("comment id must be a positive number");

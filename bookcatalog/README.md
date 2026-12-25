@@ -6,7 +6,8 @@
 Гілки: `main` — лаба 2 (сервлети), `lab3-javalin` — Javalin, `lab4-spring` — Spring Boot (модуль `boot`),
 `lab5-mvc` — Spring MVC (JSON), `lab6-thymeleaf` — сторінки на Thymeleaf,
 `lab7-freemarker` — лаба 7: лист про нову книгу (FreeMarker + Gmail SMTP),
-`lab8-jpa` — лаба 8: JPA/Hibernate, Spring Data, Flyway, користувачі та їхні коментарі.
+`lab8-jpa` — лаба 8: JPA/Hibernate, Spring Data, Flyway, користувачі та їхні коментарі,
+`lab9-security` — лаба 9: Spring Security (вхід, реєстрація, ролі USER / ADMIN).
 
 ## Лаба 6. Thymeleaf
 
@@ -76,6 +77,21 @@ JDBC-код прибрано: дані читаються і пишуться ч
 H2 Console: http://localhost:8080/h2-console, JDBC URL `jdbc:h2:file:./data/library;AUTO_SERVER=TRUE`, користувач `sa`, пароль порожній.
 Нова база - файл `web/data/library.mv.db`; стара `web/data/catalog.mv.db` більше не використовується.
 Тестові користувачі: `olena`, `andriy`, `iryna`, `maksym` (у БД - хеш BCrypt пароля `password`).
+
+## Лаба 9. Spring Security
+
+| Що | Де |
+|---|---|
+| `SecurityConfig`: два ланцюжки фільтрів - `/api/**` (HTTP Basic, 401 для гостя) і сайт (форма `/login`, вихід, CSRF) | `web/.../config` |
+| `DbUserDetailsService` - користувачі з БД через `UserService` core, паролі BCrypt | `web/.../security` |
+| `AuthController`, шаблони `auth/login.html`, `auth/register.html` | `web/.../controller`, `templates/auth` |
+| `@RolesAllowed` у `CatalogService`, `CommentService` (`@EnableMethodSecurity(jsr250Enabled = true)`) | `core/.../service` |
+| Міграція `V3__plain_bcrypt_passwords.sql` - хеші тестових користувачів без префікса `{bcrypt}` | `persistence/.../db/migration` |
+
+Ролі: гість бачить лише `/login` і `/register`; USER переглядає книги і пише відгуки; ADMIN ще додає і видаляє книги,
+видаляє відгуки, відкриває H2 Console. Без прав - 403, API без входу - 401.
+Тестові користувачі: `olena`, `andriy`, `iryna` (USER), `maksym` (ADMIN), пароль `password`.
+Перевірка API: `curl-check.bat` (сервер має бути запущений).
 
 ## Структура
 

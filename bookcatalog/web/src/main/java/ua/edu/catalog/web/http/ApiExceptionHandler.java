@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -50,6 +51,12 @@ public class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> unreadable(HttpMessageNotReadableException e, HttpServletRequest req) {
         return error(400, "Malformed JSON body", req, null);
+    }
+
+    /** Лаба 9: @RolesAllowed у сервісі відмовив (роль USER замість ADMIN) -> 403, а не 500. */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiError> forbidden(AccessDeniedException e, HttpServletRequest req) {
+        return error(403, "Access denied", req, null);
     }
 
     /** Решта: помилки Spring MVC (невідомий шлях 404, 405, 415) мають свій код, інше - 500. */

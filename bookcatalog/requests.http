@@ -1,4 +1,6 @@
-# Lab 6-8: Thymeleaf pages and JSON API (VS Code extension "REST Client")
+# Lab 6-9: Thymeleaf pages and JSON API (VS Code extension "REST Client")
+# Lab 9: API needs HTTP Basic; test users: olena (USER), maksym (ADMIN), password "password".
+# Pages (1-3, 8-9) need a login in the browser; without it they answer 302 -> /login.
 # Start the server first: run.bat  ->  http://localhost:8080/books
 # The same requests with curl: curl-check.bat
 
@@ -18,21 +20,25 @@ Content-Type: application/x-www-form-urlencoded
 
 title=Eneida&author=Ivan Kotliarevskyi&year=1798&description=Burlesque poem
 
-### 4. JSON API: list of books -> 200
+### 4. JSON API: list of books -> 200 (without Authorization -> 401)
 GET {{base}}/api/books?size=3
+Authorization: Basic olena password
 
 ### 5. JSON API: one book with comments -> 200
 GET {{base}}/api/books/1
+Authorization: Basic olena password
 
 ### 6. JSON API: add a comment -> 201
 # @name created
 POST {{base}}/api/comments
+Authorization: Basic olena password
 Content-Type: application/json
 
-{"bookId": 2, "userId": 4, "text": "Checked via REST Client"}
+{"bookId": 2, "text": "Checked via REST Client"}
 
 ### 7. JSON API: delete the comment created above -> 204
 DELETE {{base}}/api/books/2/comments/{{created.response.body.id}}
+Authorization: Basic maksym password
 
 ### 8. Lab 8: page with the comments of user 1 (olena)
 GET {{base}}/users/1/comments

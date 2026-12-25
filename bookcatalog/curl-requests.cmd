@@ -1,63 +1,44 @@
 @echo off
-rem Lab 6-8: JSON API (/api) and Thymeleaf pages, checked with curl (called from curl-check.bat)
+rem Lab 9: Spring Security for the JSON API (HTTP Basic) and pages (form login), checked with curl.
+rem Called from curl-check.bat. Test users from Flyway: olena (USER), maksym (ADMIN), password "password".
 set B=http://localhost:8080
 set T=%TEMP%\bookcatalog-curl
 
-echo ===== 1. List of books (JSON) =====
-echo ^> curl -s "%B%/api/books?size=3"
-curl -s -w "\n[HTTP %%{http_code}]\n" "%B%/api/books?size=3"
+echo ===== 1. Guest: API without login -^> 401 Unauthorized =====
+echo ^> curl -s -i %B%/api/books
+curl -s -i "%B%/api/books" | findstr /b /c:"HTTP" /c:"WWW-Authenticate"
 echo.
 
-echo ===== 2. One book with comments =====
-echo ^> curl -s %B%/api/books/1
-curl -s -w "\n[HTTP %%{http_code}]\n" "%B%/api/books/1"
+echo ===== 2. Guest: HTML page -^> 302 redirect to /login =====
+echo ^> curl -s -i %B%/books
+curl -s -i "%B%/books" | findstr /b /c:"HTTP" /c:"Location"
 echo.
 
-echo ===== 3. Add a comment: POST /api/comments =====
-echo ^> curl -s -X POST %B%/api/comments -H "Content-Type: application/json" -d "{\"bookId\": 2, \"userId\": 4, \"text\": \"Checked via curl\"}"
-curl -s -o "%T%.json" -D "%T%.head" -X POST "%B%/api/comments" -H "Content-Type: application/json" -d "{\"bookId\": 2, \"userId\": 4, \"text\": \"Checked via curl\"}"
-findstr /b /c:"HTTP" /c:"Location" "%T%.head"
+echo ===== 3. USER olena with HTTP Basic -^> 200 =====
+echo ^> curl -s -u olena:password "%B%/api/books?size=2"
+curl -s -w "\n[HTTP %%{http_code}]\n" -u olena:password "%B%/api/books?size=2"
+echo.
+
+echo ===== 4. Wrong password -^> 401 =====
+echo ^> curl -s -u olena:wrong %B%/api/books
+curl -s -o nul -w "[HTTP %%{http_code}]\n" -u olena:wrong "%B%/api/books"
+echo.
+
+echo ===== 5. USER olena adds a comment (author = logged-in user) -^> 201 =====
+echo ^> curl -s -u olena:password -X POST %B%/api/comments -H "Content-Type: application/json" -d "{\"bookId\": 2, \"text\": \"Checked via curl\"}"
+curl -s -o "%T%.json" -w "[HTTP %%{http_code}]\n" -u olena:password -X POST "%B%/api/comments" -H "Content-Type: application/json" -d "{\"bookId\": 2, \"text\": \"Checked via curl\"}"
 type "%T%.json"
 echo.
 for /f "tokens=2 delims=:," %%i in ('type "%T%.json"') do set CID=%%i
 echo.
 
-echo ===== 4. Comments of book 2 (new comment is there) =====
-echo ^> curl -s %B%/api/books/2/comments
-curl -s -w "\n[HTTP %%{http_code}]\n" "%B%/api/books/2/comments"
+echo ===== 6. USER olena tries to delete it -^> 403 Forbidden (only ADMIN) =====
+echo ^> curl -s -u olena:password -X DELETE %B%/api/books/2/comments/%CID%
+curl -s -o nul -w "[HTTP %%{http_code}]\n" -u olena:password -X DELETE "%B%/api/books/2/comments/%CID%"
 echo.
 
-echo ===== 5. Delete the new comment =====
-echo ^> curl -s -X DELETE %B%/api/books/2/comments/%CID%
-curl -s -w "[HTTP %%{http_code}]\n" -X DELETE "%B%/api/books/2/comments/%CID%"
-echo.
+echo ===== 7. ADMIN maksym deletes it -^> 204 =====
+echo ^> curl -s -u maksym:password -X DELETE %B%/api/books/2/comments/%CID%
+curl -s -o nul -w "[HTTP %%{http_code}]\n" -u maksym:password -X DELETE "%B%/api/books/2/comments/%CID%"
 
-echo ===== 6. Errors =====
-echo ^> curl -s %B%/api/books/999
-curl -s -w "\n[HTTP %%{http_code}]\n" "%B%/api/books/999"
-echo ^> curl -s %B%/api/books/abc
-curl -s -w "\n[HTTP %%{http_code}]\n" "%B%/api/books/abc"
-echo ^> curl -s -X POST %B%/api/comments -H "Content-Type: application/json" -d "{\"userId\": 4, \"text\": \"no book\"}"
-curl -s -w "\n[HTTP %%{http_code}]\n" -X POST "%B%/api/comments" -H "Content-Type: application/json" -d "{\"userId\": 4, \"text\": \"no book\"}"
-echo ^> curl -s -X POST %B%/api/comments -H "Content-Type: application/json" -d "{\"bookId\": 2, \"text\": \"no user\"}"
-curl -s -w "\n[HTTP %%{http_code}]\n" -X POST "%B%/api/comments" -H "Content-Type: application/json" -d "{\"bookId\": 2, \"text\": \"no user\"}"
-echo ^> curl -s -X DELETE %B%/api/books/1/comments/1
-curl -s -w "\n[HTTP %%{http_code}]\n" -X DELETE "%B%/api/books/1/comments/1"
-
-echo.
-
-echo ===== 7. HTML page /books: language from Accept-Language =====
-echo ^> curl -s -H "Accept-Language: uk" %B%/books ^| findstr "<h1>"
-curl -s -H "Accept-Language: uk" "%B%/books" | findstr /c:"<title>" /c:"<h1>" /c:"lang="
-echo ^> curl -s -H "Accept-Language: en" %B%/books ^| findstr "<h1>"
-curl -s -H "Accept-Language: en" "%B%/books" | findstr /c:"<title>" /c:"<h1>" /c:"lang="
-echo ^> curl -s -H "Accept-Language: en" "%B%/books?q=zzz" ^| findstr "empty"
-curl -s -H "Accept-Language: en" "%B%/books?q=zzz" | findstr /c:"empty"
-
-echo.
-
-echo ===== 8. Lab 8: comments of user 1 (HTML page /users/1/comments) =====
-echo ^> curl -s -H "Accept-Language: uk" %B%/users/1/comments ^| findstr "h1 books/"
-curl -s -H "Accept-Language: uk" "%B%/users/1/comments" | findstr /c:"<h1>" /c:"href=\"/books/"
-
-del "%T%.json" "%T%.head" 2>nul
+del "%T%.json" 2>nul

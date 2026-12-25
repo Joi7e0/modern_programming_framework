@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.aop.support.AopUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -12,6 +13,8 @@ import ua.edu.catalog.core.model.Book;
 import ua.edu.catalog.core.service.CatalogService;
 import ua.edu.catalog.core.service.CommentService;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
@@ -29,8 +32,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Лаба 8: сторінки на JPA - книга з відгуками, форма відгуку, коментарі користувача, каскадне видалення.
  * Тестові дані (15 книг, 4 користувачі, 8 відгуків) створює міграція Flyway V2__test_data.sql:
  * id користувачів - olena=1, andriy=2, iryna=3, maksym=4; id книг - за порядком вставки (Кобзар=1).
+ * Лаба 9: за замовчуванням запити від ADMIN maksym (@WithMockUser), відгук через форму - від USER iryna.
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:webtest;DB_CLOSE_DELAY=-1")
+@WithMockUser(username = "maksym", roles = "ADMIN")
 class JpaPagesTest {
 
     @Autowired
@@ -44,7 +49,7 @@ class JpaPagesTest {
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
     }
 
     @Test
@@ -62,12 +67,13 @@ class JpaPagesTest {
                 .andExpect(content().string(containsString("<h1>Кобзар</h1>")))
                 .andExpect(content().string(containsString("Перечитую щороку")))
                 .andExpect(content().string(containsString("href=\"/users/2/comments\"")))
-                .andExpect(content().string(containsString("<option value=\"4\">maksym</option>")));
+                .andExpect(content().string(containsString("Ви пишете як: maksym")));
     }
 
     @Test
-    void commentFormAddsCommentOfChosenUser() throws Exception {
-        mvc.perform(post("/books/2/comments").param("userId", "3").param("text", "Відгук через форму"))
+    @WithMockUser(username = "iryna", roles = "USER")
+    void commentFormAddsCommentOfCurrentUser() throws Exception {
+        mvc.perform(post("/books/2/comments").with(csrf()).param("text", "Відгук через форму"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/books/2"))
                 .andExpect(flash().attribute("commentAdded", "iryna"));
@@ -79,12 +85,11 @@ class JpaPagesTest {
 
     @Test
     void invalidCommentFormShowsErrors() throws Exception {
-        mvc.perform(post("/books/2/comments").header("Accept-Language", "uk")
-                        .param("userId", "").param("text", " "))
+        mvc.perform(post("/books/2/comments").with(csrf()).header("Accept-Language", "uk")
+                        .param("text", " "))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book"))
-                .andExpect(model().attributeHasFieldErrors("commentForm", "userId", "text"))
-                .andExpect(content().string(containsString("Оберіть користувача")))
+                .andExpect(model().attributeHasFieldErrors("commentForm", "text"))
                 .andExpect(content().string(containsString("Напишіть текст відгуку")));
     }
 
@@ -117,7 +122,7 @@ class JpaPagesTest {
         Book book = catalog.addBook("Каскад", "Тест", 2026, null);
         comments.addComment(book.id(), 4, "буде видалено разом з книгою");
 
-        mvc.perform(post("/books/" + book.id() + "/delete"))
+        mvc.perform(post("/books/" + book.id() + "/delete").with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/books"))
                 .andExpect(flash().attribute("deletedTitle", "Каскад"));

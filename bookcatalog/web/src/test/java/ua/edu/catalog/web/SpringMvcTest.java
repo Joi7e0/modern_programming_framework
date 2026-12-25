@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -16,6 +17,7 @@ import ua.edu.catalog.web.config.WebConfig;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -29,8 +31,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * Перевірка JSON API (/api/...): DispatcherServlet і @EnableWebMvc, маршрути, JSON,
  * CRUD відгуків через сервіси core і JPA-адаптери persistence (H2 у пам'яті, схема - Flyway).
+ * Лаба 9: запити від імені ADMIN (maksym) через фільтри Spring Security.
  */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:webtest;DB_CLOSE_DELAY=-1")
+@WithMockUser(username = "maksym", roles = "ADMIN")
 class SpringMvcTest {
 
     @Autowired
@@ -40,7 +44,7 @@ class SpringMvcTest {
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
     }
 
     @Test
@@ -70,11 +74,11 @@ class SpringMvcTest {
     void commentCrudThroughCoreAndPersistence() throws Exception {
         MvcResult created = mvc.perform(post("/api/comments")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"bookId\": 2, \"userId\": 1, \"text\": \"Spring MVC\"}"))
+                        .content("{\"bookId\": 2, \"text\": \"Spring MVC\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.bookId").value(2))
-                .andExpect(jsonPath("$.author").value("olena"))
+                .andExpect(jsonPath("$.author").value("maksym"))
                 .andExpect(jsonPath("$.bookTitle").value("Лісова пісня"))
                 .andReturn();
         Matcher m = Pattern.compile("\"id\":(\\d+)").matcher(created.getResponse().getContentAsString());
@@ -94,17 +98,14 @@ class SpringMvcTest {
         mvc.perform(get("/api/books/abc")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/books/0")).andExpect(status().isBadRequest());
         mvc.perform(post("/api/comments").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"bookId\": 1, \"userId\": 1, \"text\": \"\"}"))
+                        .content("{\"bookId\": 1, \"text\": \"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("text is required"));
-        mvc.perform(post("/api/comments").contentType(MediaType.APPLICATION_JSON).content("{\"userId\": 1, \"text\": \"x\"}"))
+        mvc.perform(post("/api/comments").contentType(MediaType.APPLICATION_JSON).content("{\"text\": \"x\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("bookId is required"));
-        mvc.perform(post("/api/comments").contentType(MediaType.APPLICATION_JSON).content("{\"bookId\": 1, \"text\": \"x\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("userId is required"));
         mvc.perform(post("/api/comments").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"bookId\": 1, \"userId\": 99, \"text\": \"x\"}"))
+                        .content("{\"bookId\": 999, \"text\": \"x\"}"))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/no-such-page")).andExpect(status().isNotFound());
     }

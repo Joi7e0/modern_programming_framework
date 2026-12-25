@@ -4,11 +4,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -22,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Сторінки Thymeleaf: список (th:each, th:if), форма (form binding), локалізація за Accept-Language. */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:webtest;DB_CLOSE_DELAY=-1")
+@WithMockUser(username = "maksym", roles = "ADMIN")
 class ThymeleafPagesTest {
 
     @Autowired
@@ -31,7 +35,7 @@ class ThymeleafPagesTest {
 
     @BeforeEach
     void setUp() {
-        mvc = MockMvcBuilders.webAppContextSetup(context).build();
+        mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
     }
 
     @Test
@@ -69,7 +73,7 @@ class ThymeleafPagesTest {
                 .andExpect(view().name("book-form"))
                 .andExpect(content().string(containsString("name=\"title\"")));
 
-        mvc.perform(post("/books/add")
+        mvc.perform(post("/books/add").with(csrf())
                         .param("title", "Енеїда")
                         .param("author", "Іван Котляревський")
                         .param("year", "1798")
@@ -84,7 +88,7 @@ class ThymeleafPagesTest {
 
     @Test
     void invalidFormShowsLocalizedErrors() throws Exception {
-        mvc.perform(post("/books/add").header("Accept-Language", "uk")
+        mvc.perform(post("/books/add").with(csrf()).header("Accept-Language", "uk")
                         .param("title", "").param("author", "").param("year", "abc"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("book-form"))

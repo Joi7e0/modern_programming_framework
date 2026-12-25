@@ -7,6 +7,7 @@ import ua.edu.catalog.core.page.Page;
 import ua.edu.catalog.core.page.PageRequest;
 import ua.edu.catalog.core.port.CatalogRepositoryPort;
 
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.transaction.Transactional;
 
 import java.util.Objects;
@@ -15,6 +16,8 @@ import java.util.Objects;
  * Сценарії роботи з каталогом: пошук з пагінацією, отримання, додавання і видалення книги.
  * Лаба 8: методи, що змінюють дані, позначені стандартною анотацією jakarta.transaction.Transactional
  * (core не залежить від Spring, але Spring виконує такі методи в транзакції).
+ * Лаба 9: додавати і видаляти книги може лише ADMIN - стандартна анотація RolesAllowed,
+ * Spring Security перевіряє її (method security, jsr250).
  */
 public class CatalogService {
 
@@ -46,6 +49,7 @@ public class CatalogService {
 
     /** Додає книгу. Пробіли по краях обрізаються, порожній опис зберігається як null. */
     @Transactional
+    @RolesAllowed(UserService.ROLE_ADMIN)
     public Book addBook(String title, String author, int year, String description) {
         String t = required(title, "title", TITLE_MAX);
         String a = required(author, "author", AUTHOR_MAX);
@@ -61,6 +65,7 @@ public class CatalogService {
 
     /** Видаляє книгу; її відгуки видаляються каскадом. */
     @Transactional
+    @RolesAllowed(UserService.ROLE_ADMIN)
     public Book deleteBook(long id) {
         Book book = getBook(id);
         if (!catalog.deleteById(id)) {

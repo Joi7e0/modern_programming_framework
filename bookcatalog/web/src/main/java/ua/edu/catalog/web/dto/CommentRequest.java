@@ -1,5 +1,5 @@
 package ua.edu.catalog.web.dto;
 
-/** Тіло POST /api/comments. bookId і userId - Long, щоб відсутнє поле давало зрозумілу помилку 400. */
-public record CommentRequest(Long bookId, Long userId, String text) {
+/** Тіло POST /api/comments. Автор - поточний користувач (лаба 9). bookId - Long, щоб відсутнє поле давало 400. */
+public record CommentRequest(Long bookId, String text) {
 }

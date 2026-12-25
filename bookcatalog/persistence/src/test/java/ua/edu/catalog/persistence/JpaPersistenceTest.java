@@ -102,6 +102,18 @@ class JpaPersistenceTest {
     }
 
     @Test
+    void accountHasPlainBcryptHashAfterV3AndNewUserIsSaved() {
+        var account = users.findAccountByUsername("maksym").orElseThrow();
+        assertEquals("ADMIN", account.role());
+        assertTrue(account.passwordHash().startsWith("$2a$10$"));
+
+        assertFalse(users.existsByUsername("newbie"));
+        var saved = users.save("newbie", "$2a$10$hash", "USER");
+        assertTrue(saved.id() > 0);
+        assertTrue(users.existsByUsername("newbie"));
+    }
+
+    @Test
     void usersAreSortedByUsername() {
         assertEquals(List.of("andriy", "iryna", "maksym", "olena"),
                 users.findAll().stream().map(u -> u.username()).toList());

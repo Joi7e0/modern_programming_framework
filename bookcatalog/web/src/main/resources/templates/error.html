@@ -7,6 +7,8 @@
 <main class="content">
     <h1 th:text="${status} ?: #{error.title}">404</h1>
     <p th:text="${error}">Not Found</p>
+    <!-- лаба 9: 403 - користувач увійшов, але його ролі бракує прав (наприклад, USER додає книгу) -->
+    <p class="error-message" th:if="${status == 403}" th:text="#{error.forbidden}">Недостатньо прав</p>
     <p class="error-message" th:if="${message}" th:text="${message}">Повідомлення</p>
     <p><a th:href="@{/books}" th:text="#{error.back}">До списку книг</a></p>
 </main>

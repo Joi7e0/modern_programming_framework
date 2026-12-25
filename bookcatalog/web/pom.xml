@@ -16,7 +16,7 @@
     <groupId>ua.edu.catalog</groupId>
     <artifactId>web</artifactId>
     <version>1.0-SNAPSHOT</version>
-    <name>web: HTTP layer (Spring MVC + Thymeleaf + FreeMarker mail)</name>
+    <name>web: HTTP layer (Spring MVC + Thymeleaf + Spring Security)</name>
 
     <properties>
         <java.version>21</java.version>
@@ -64,6 +64,16 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-h2console</artifactId>
         </dependency>
+        <!-- Лаба 9: Spring Security (вхід, ролі, захист маршрутів і методів) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <!-- sec:authorize і #authentication у шаблонах Thymeleaf -->
+        <dependency>
+            <groupId>org.thymeleaf.extras</groupId>
+            <artifactId>thymeleaf-extras-springsecurity6</artifactId>
+        </dependency>
         <!-- перевірка полів форми (@NotBlank, @Size ...) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -73,6 +83,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- @WithMockUser, csrf(), formLogin(), httpBasic() у тестах MockMvc -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

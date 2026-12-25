@@ -39,7 +39,7 @@ class CommentServiceTest {
                 .with(new User(2, "maksym", "ADMIN"));
         comments = new InMemoryPorts.Comments(books, userData);
         catalog = new CatalogService(books);
-        users = new UserService(userData);
+        users = new UserService(userData, raw -> "hash:" + raw);
     }
 
     private CommentService serviceAt(Instant now) {

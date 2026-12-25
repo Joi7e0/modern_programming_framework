@@ -91,6 +91,15 @@ class ArchitectureTest {
                 .check(classes);
     }
 
+    /** Лаба 9: Spring Security - лише у web; core захищає методи стандартною анотацією RolesAllowed. */
+    @Test
+    void springSecurityStaysInWeb() {
+        noClasses().that().resideInAnyPackage(CORE, PERSISTENCE)
+                .should().dependOnClassesThat().resideInAPackage("org.springframework.security..")
+                .because("автентифікація і авторизація - відповідальність шару web")
+                .check(classes);
+    }
+
     @Test
     void layersAreRespected() {
         layeredArchitecture().consideringOnlyDependenciesInLayers()

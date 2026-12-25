@@ -3,6 +3,7 @@ package ua.edu.catalog.core.service;
 import ua.edu.catalog.core.model.Book;
 import ua.edu.catalog.core.model.Comment;
 import ua.edu.catalog.core.model.User;
+import ua.edu.catalog.core.model.UserAccount;
 import ua.edu.catalog.core.page.Page;
 import ua.edu.catalog.core.page.PageRequest;
 import ua.edu.catalog.core.port.CatalogRepositoryPort;
@@ -55,10 +56,32 @@ final class InMemoryPorts {
 
     static class Users implements UserRepositoryPort {
         final Map<Long, User> data = new TreeMap<>();
+        final Map<String, String> hashes = new TreeMap<>();
 
         Users with(User user) {
             data.put(user.id(), user);
+            hashes.put(user.username(), "hash");
             return this;
+        }
+
+        @Override
+        public Optional<UserAccount> findAccountByUsername(String username) {
+            return data.values().stream().filter(u -> u.username().equals(username)).findFirst()
+                    .map(u -> new UserAccount(u.id(), u.username(), hashes.get(u.username()), u.role()));
+        }
+
+        @Override
+        public boolean existsByUsername(String username) {
+            return hashes.containsKey(username);
+        }
+
+        @Override
+        public User save(String username, String passwordHash, String role) {
+            long id = data.keySet().stream().mapToLong(Long::longValue).max().orElse(0) + 1;
+            User u = new User(id, username, role);
+            data.put(id, u);
+            hashes.put(username, passwordHash);
+            return u;
         }
 
         @Override

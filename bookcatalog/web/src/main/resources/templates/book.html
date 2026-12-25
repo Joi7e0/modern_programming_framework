@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:lang="${#locale.language}">
 <head th:replace="~{fragments/header :: head(${book.title})}"></head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
@@ -13,7 +14,8 @@
     </p>
     <p class="desc" th:if="${book.description}" th:text="${book.description}">Опис</p>
 
-    <form class="inline" th:action="@{/books/{id}/delete(id=${book.id})}" method="post">
+    <!-- лаба 9: кнопку видалення бачить лише ADMIN (сервер теж перевіряє роль) -->
+    <form class="inline" sec:authorize="hasRole('ADMIN')" th:action="@{/books/{id}/delete(id=${book.id})}" method="post">
         <button type="submit" class="danger" th:text="#{book.delete}">Видалити книгу</button>
         <span class="hint" th:text="#{book.delete.hint}">Відгуки буде видалено разом з книгою</span>
     </form>
@@ -39,12 +41,8 @@
             <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Помилка</p>
         </div>
 
-        <label for="userId" th:text="#{comments.form.user}">Користувач</label>
-        <select th:field="*{userId}" th:errorclass="invalid">
-            <option value="" th:text="#{comments.form.choose}">- оберіть -</option>
-            <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.username}">user</option>
-        </select>
-        <p class="field-error" th:if="${#fields.hasErrors('userId')}" th:errors="*{userId}">Помилка</p>
+        <!-- лаба 9: автор - поточний користувач -->
+        <p class="muted" th:text="#{comments.form.as(${#authentication.name})}">Ви пишете як: user</p>
 
         <label for="text" th:text="#{comments.form.text}">Текст</label>
         <textarea rows="3" th:field="*{text}" th:errorclass="invalid"></textarea>

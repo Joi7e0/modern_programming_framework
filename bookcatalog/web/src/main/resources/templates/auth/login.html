@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
+<head th:replace="~{fragments/header :: head(#{login.title})}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<!-- Лаба 9: форма входу для Spring Security: поля username і password, POST на /login (+ CSRF-токен) -->
+<main class="content narrow">
+    <h1 th:text="#{login.title}">Вхід</h1>
+
+    <p class="flash warn" th:if="${param.error}" th:text="#{login.error}">Неправильне ім'я або пароль</p>
+    <p class="flash" th:if="${param.logout}" th:text="#{login.logout}">Ви вийшли</p>
+    <p class="flash" th:if="${param.registered}" th:text="#{login.registered}">Реєстрація успішна</p>
+
+    <form class="book-form" th:action="@{/login}" method="post">
+        <label for="username" th:text="#{login.username}">Ім'я користувача</label>
+        <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+
+        <label for="password" th:text="#{login.password}">Пароль</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+        <div class="actions">
+            <button type="submit" th:text="#{login.submit}">Увійти</button>
+            <a th:href="@{/register}" th:text="#{login.toRegister}">Реєстрація</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
