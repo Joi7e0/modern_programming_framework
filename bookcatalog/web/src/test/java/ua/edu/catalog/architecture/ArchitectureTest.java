@@ -1,12 +1,15 @@
 package ua.edu.catalog.architecture;
 
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
-import com.tngtech.archunit.junit.AnalyzeClasses;
-import com.tngtech.archunit.junit.ArchTest;
-import com.tngtech.archunit.lang.ArchRule;
-import jakarta.servlet.http.HttpServlet;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 import ua.edu.catalog.core.port.CatalogRepositoryPort;
 import ua.edu.catalog.core.port.CommentRepositoryPort;
+import ua.edu.catalog.core.port.UserRepositoryPort;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.constructors;
@@ -14,59 +17,106 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 
 /**
- * Архітектурні правила проєкту. Аналізуються класи всіх трьох модулів
- * (core і persistence потрапляють у classpath тестів web як залежності).
- * Лаба 3: версія на Javalin (пакет sumdu.edu.ua.web) теж належить до шару web.
+ * Архітектурні правила core / persistence / web.
+ * Лаба 5: звичайні JUnit-тести (ClassFileImporter + check()), без окремого ArchUnit-рушія.
  */
-@AnalyzeClasses(packages = {"ua.edu.catalog", "sumdu.edu.ua"}, importOptions = ImportOption.DoNotIncludeTests.class)
 class ArchitectureTest {
 
     private static final String CORE = "ua.edu.catalog.core..";
     private static final String PERSISTENCE = "ua.edu.catalog.persistence..";
     private static final String WEB = "ua.edu.catalog.web..";
-    private static final String JAVALIN_WEB = "sumdu.edu.ua.web..";
 
-    @ArchTest
-    static final ArchRule web_does_not_depend_on_persistence =
-            noClasses().that().resideInAnyPackage(WEB, JAVALIN_WEB)
-                    .should().dependOnClassesThat().resideInAPackage(PERSISTENCE)
-                    .because("web працює з даними лише через порти core");
+    private static JavaClasses classes;
 
-    @ArchTest
-    static final ArchRule core_does_not_depend_on_servlet_or_jdbc =
-            noClasses().that().resideInAPackage(CORE)
-                    .should().dependOnClassesThat().resideInAnyPackage(
-                            "jakarta.servlet..", "javax.servlet..", "java.sql..", "javax.sql..", "org.h2..")
-                    .because("доменний шар не повинен знати про HTTP чи конкретну БД");
+    @BeforeAll
+    static void importClasses() {
+        classes = new ClassFileImporter()
+                .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+                .importPackages("ua.edu.catalog");
+    }
 
-    @ArchTest
-    static final ArchRule controllers_reside_only_in_web =
-            classes().that().haveSimpleNameEndingWith("Controller")
-                    .or().areAssignableTo(HttpServlet.class)
-                    .should().resideInAnyPackage(WEB, JAVALIN_WEB);
+    @Test
+    void webDoesNotDependOnPersistence() {
+        noClasses().that().resideInAPackage(WEB)
+                .should().dependOnClassesThat().resideInAPackage(PERSISTENCE)
+                .because("web працює з даними лише через порти і сервіси core")
+                .check(classes);
+    }
 
-    @ArchTest
-    static final ArchRule repositories_reside_only_in_persistence =
-            classes().that().haveSimpleNameEndingWith("Repository")
-                    .or().haveSimpleNameEndingWith("Dao")
-                    .or().implement(CatalogRepositoryPort.class)
-                    .or().implement(CommentRepositoryPort.class)
-                    .should().resideInAPackage(PERSISTENCE);
+    @Test
+    void coreDoesNotDependOnFrameworks() {
+        noClasses().that().resideInAPackage(CORE)
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "jakarta.servlet..", "org.springframework..", "java.sql..", "javax.sql..", "org.h2..")
+                .because("доменний шар не повинен знати про HTTP, Spring чи конкретну БД")
+                .check(classes);
+    }
 
-    @ArchTest
-    static final ArchRule layers_are_respected =
-            layeredArchitecture().consideringOnlyDependenciesInLayers()
-                    .layer("Core").definedBy(CORE)
-                    .layer("Persistence").definedBy(PERSISTENCE)
-                    .layer("Web").definedBy(WEB, JAVALIN_WEB)
-                    .whereLayer("Web").mayNotBeAccessedByAnyLayer()
-                    .whereLayer("Persistence").mayNotBeAccessedByAnyLayer()
-                    .whereLayer("Core").mayOnlyBeAccessedByLayers("Persistence", "Web");
+    @Test
+    void controllersResideOnlyInWebController() {
+        classes().that().haveSimpleNameEndingWith("Controller")
+                .or().areAnnotatedWith(Controller.class)
+                .or().areAnnotatedWith(RestController.class)
+                .should().resideInAPackage("ua.edu.catalog.web.controller..")
+                .check(classes);
+    }
 
-    /** Додаткове правило (контрольне питання 4): усі конструктори класів core — публічні. */
-    @ArchTest
-    static final ArchRule core_classes_have_public_constructors =
-            constructors().that().areDeclaredInClassesThat().resideInAPackage(CORE)
-                    .and().areDeclaredInClassesThat().areNotEnums()
-                    .should().bePublic();
+    @Test
+    void repositoriesResideOnlyInPersistence() {
+        classes().that().haveSimpleNameEndingWith("Repository")
+                .or().implement(CatalogRepositoryPort.class)
+                .or().implement(CommentRepositoryPort.class)
+                .or().implement(UserRepositoryPort.class)
+                .should().resideInAPackage(PERSISTENCE)
+                .check(classes);
+    }
+
+    /** Лаба 8: JDBC-коду немає в жодному модулі - лише JPA/Hibernate і Spring Data. */
+    @Test
+    void noJdbcInAnyModule() {
+        noClasses().that().resideInAnyPackage(CORE, PERSISTENCE, WEB)
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "java.sql..", "javax.sql..", "org.springframework.jdbc..", "org.h2..")
+                .because("доступ до даних - лише через JPA/Hibernate (Spring Data)")
+                .check(classes);
+    }
+
+    /** Лаба 8: сутності JPA не виходять за межі persistence - core і web працюють з моделями core. */
+    @Test
+    void jpaStaysInPersistence() {
+        noClasses().that().resideInAnyPackage(CORE, WEB)
+                .should().dependOnClassesThat().resideInAnyPackage(
+                        "jakarta.persistence..", "org.springframework.data..", "org.hibernate..")
+                .because("сутності і репозиторії Spring Data - деталь реалізації шару persistence")
+                .check(classes);
+    }
+
+    /** Лаба 9: Spring Security - лише у web; core захищає методи стандартною анотацією RolesAllowed. */
+    @Test
+    void springSecurityStaysInWeb() {
+        noClasses().that().resideInAnyPackage(CORE, PERSISTENCE)
+                .should().dependOnClassesThat().resideInAPackage("org.springframework.security..")
+                .because("автентифікація і авторизація - відповідальність шару web")
+                .check(classes);
+    }
+
+    @Test
+    void layersAreRespected() {
+        layeredArchitecture().consideringOnlyDependenciesInLayers()
+                .layer("Core").definedBy(CORE)
+                .layer("Persistence").definedBy(PERSISTENCE)
+                .layer("Web").definedBy(WEB)
+                .whereLayer("Web").mayNotBeAccessedByAnyLayer()
+                .whereLayer("Persistence").mayNotBeAccessedByAnyLayer()
+                .whereLayer("Core").mayOnlyBeAccessedByLayers("Persistence", "Web")
+                .check(classes);
+    }
+
+    @Test
+    void coreClassesHavePublicConstructors() {
+        constructors().that().areDeclaredInClassesThat().resideInAPackage(CORE)
+                .and().areDeclaredInClassesThat().areNotEnums()
+                .should().bePublic()
+                .check(classes);
+    }
 }

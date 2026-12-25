@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:lang="${#locale.language}">
+<head th:replace="~{fragments/header :: head(${book.title})}"></head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<!-- Лаба 8: сторінка книги з відгуками (дані - JPA через сервіси core) -->
+<main class="content">
+    <h1 th:text="${book.title}">Назва</h1>
+    <p class="meta">
+        <span th:text="${book.author}">Автор</span> &middot;
+        <span th:text="${book.year}">2000</span>
+    </p>
+    <p class="desc" th:if="${book.description}" th:text="${book.description}">Опис</p>
+
+    <!-- лаба 9: кнопку видалення бачить лише ADMIN (сервер теж перевіряє роль) -->
+    <form class="inline" sec:authorize="hasRole('ADMIN')" th:action="@{/books/{id}/delete(id=${book.id})}" method="post">
+        <button type="submit" class="danger" th:text="#{book.delete}">Видалити книгу</button>
+        <span class="hint" th:text="#{book.delete.hint}">Відгуки буде видалено разом з книгою</span>
+    </form>
+
+    <h2 th:text="#{comments.title(${#lists.size(comments)})}">Відгуки (0)</h2>
+    <p class="flash" th:if="${commentAdded}" th:text="#{comments.added(${commentAdded})}">Відгук додано</p>
+
+    <p class="empty" th:if="${comments.isEmpty()}" th:text="#{comments.empty}">Ще немає відгуків</p>
+    <ul class="comments" th:unless="${comments.isEmpty()}">
+        <li th:each="c : ${comments}">
+            <div class="comment-head">
+                <a th:href="@{/users/{id}/comments(id=${c.userId})}" th:text="${c.author}">user</a>
+                <span class="muted" th:text="${@dates.format(c.createdAt)}">2026-12-22 10:00</span>
+            </div>
+            <p th:text="${c.text}">Текст</p>
+        </li>
+    </ul>
+
+    <h2 th:text="#{comments.form.title}">Новий відгук</h2>
+    <form class="book-form" th:action="@{/books/{id}/comments(id=${book.id})}" th:object="${commentForm}"
+          method="post" novalidate>
+        <div class="form-errors" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}">Помилка</p>
+        </div>
+
+        <!-- лаба 9: автор - поточний користувач -->
+        <p class="muted" th:text="#{comments.form.as(${#authentication.name})}">Ви пишете як: user</p>
+
+        <label for="text" th:text="#{comments.form.text}">Текст</label>
+        <textarea rows="3" th:field="*{text}" th:errorclass="invalid"></textarea>
+        <p class="field-error" th:if="${#fields.hasErrors('text')}" th:errors="*{text}">Помилка</p>
+
+        <div class="actions">
+            <button type="submit" th:text="#{comments.form.add}">Додати відгук</button>
+            <a th:href="@{/books}" th:text="#{error.back}">До списку книг</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

@@ -12,31 +12,40 @@
 
     <artifactId>persistence</artifactId>
     <packaging>jar</packaging>
-    <name>persistence: JDBC/H2 adapters</name>
+    <name>persistence: JPA/Hibernate + Flyway (H2)</name>
 
+    <!-- Лаба 8: доступ до даних через JPA/Hibernate і Spring Data, схема БД - міграції Flyway.
+         Версії - з BOM Spring Boot (../pom.xml). JDBC-коду в модулі немає. -->
     <dependencies>
         <!-- persistence реалізує порти з core -->
         <dependency>
             <groupId>ua.edu.catalog</groupId>
             <artifactId>core</artifactId>
         </dependency>
+        <!-- JPA + Hibernate + Spring Data JPA -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <!-- Flyway: у Spring Boot 4 автоконфігурація Flyway - в окремому стартері (він тягне flyway-core) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-api</artifactId>
+            <scope>runtime</scope>
         </dependency>
 
+        <!-- @DataJpaTest: H2 у пам'яті + міграції Flyway + Spring Data -->
         <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>ch.qos.logback</groupId>
-            <artifactId>logback-classic</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

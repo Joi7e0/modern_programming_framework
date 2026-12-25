@@ -1,0 +1,76 @@
+/* Лаба 6: стилі сторінок (світла і темна тема за налаштуванням системи) */
+:root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1f2328; --muted: #656d76;
+    --line: #d0d7de; --accent: #0969da; --ok-bg: #dafbe1; --ok: #116329; --err: #cf222e;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0d1117; --card: #161b22; --text: #e6edf3; --muted: #8b949e;
+        --line: #30363d; --accent: #58a6ff; --ok-bg: #0f2a1a; --ok: #3fb950; --err: #f85149;
+    }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+       font: 16px/1.5 system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.site-header { display: flex; align-items: center; gap: 24px; padding: 12px 24px;
+               background: var(--card); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; font-size: 18px; color: var(--text); }
+.menu { display: flex; gap: 16px; flex: 1; }
+.lang a { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; margin-left: 4px; }
+.lang a.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+.content { max-width: 900px; margin: 24px auto; padding: 0 24px; }
+h1 { margin: 0 0 16px; font-size: 26px; }
+
+.search { display: flex; gap: 8px; margin-bottom: 16px; }
+input, select, textarea, button { font: inherit; color: var(--text); background: var(--card);
+       border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+.search input { flex: 1; }
+button { background: var(--accent); color: #fff; border-color: var(--accent); cursor: pointer; }
+
+table.books { width: 100%; border-collapse: collapse; background: var(--card);
+              border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.books th, .books td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.books th { color: var(--muted); font-weight: 600; }
+.desc { color: var(--muted); font-size: 14px; }
+
+.empty { padding: 24px; text-align: center; color: var(--muted); background: var(--card);
+         border: 1px dashed var(--line); border-radius: 8px; }
+.flash { padding: 8px 12px; background: var(--ok-bg); color: var(--ok); border-radius: 6px; }
+.flash.warn { background: transparent; color: var(--err); border: 1px solid var(--err); }
+.flash.muted { background: transparent; color: var(--muted); border: 1px dashed var(--line); }
+.pager { display: flex; gap: 16px; justify-content: center; margin-top: 16px; color: var(--muted); }
+
+.book-form { display: flex; flex-direction: column; gap: 4px; max-width: 520px; }
+.book-form label { margin-top: 10px; font-weight: 600; }
+.book-form .invalid { border-color: var(--err); }
+.field-error, .form-errors, .error-message { color: var(--err); margin: 2px 0 0; font-size: 14px; }
+.actions { display: flex; gap: 16px; align-items: center; margin-top: 16px; }
+
+.site-footer { display: flex; justify-content: space-between; max-width: 900px; margin: 32px auto;
+               padding: 12px 24px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); }
+
+/* Лаба 8: сторінка книги, відгуки, користувачі */
+h2 { margin: 28px 0 12px; font-size: 20px; }
+.meta { color: var(--muted); margin: -8px 0 12px; }
+.muted { color: var(--muted); font-size: 14px; }
+.hint { color: var(--muted); font-size: 13px; margin-left: 8px; }
+form.inline { margin: 12px 0; }
+button.danger { background: transparent; color: var(--err); border-color: var(--err); }
+ul.comments { list-style: none; margin: 0; padding: 0; }
+ul.comments li { background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+                 padding: 10px 14px; margin-bottom: 10px; }
+ul.comments li p { margin: 6px 0 0; }
+.comment-head { display: flex; gap: 12px; align-items: baseline; }
+
+/* Лаба 9: користувач у шапці, вихід, форми входу і реєстрації */
+.account { display: flex; gap: 12px; align-items: center; }
+.account form { margin: 0; }
+.who { color: var(--muted); font-size: 14px; }
+.who strong { color: var(--text); }
+.role { margin-left: 4px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
+button.link-button { background: transparent; color: var(--accent); border: 1px solid var(--line); padding: 2px 10px; }
+.content.narrow { max-width: 520px; }

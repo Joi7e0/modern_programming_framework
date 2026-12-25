@@ -13,3 +13,5 @@ data/
 # службові файли скриптів запуску
 versions.txt
 env-check.txt
+
+mail.local.bat

@@ -14,9 +14,18 @@
     <packaging>jar</packaging>
     <name>core: domain, ports, services</name>
 
-    <!-- Жодних залежностей від Servlet API, JDBC-драйверів чи логування:
-         доменний шар — чиста Java. -->
+    <!-- Жодних залежностей від Servlet API, JDBC, Spring чи логування: доменний шар - чиста Java.
+         Лаба 8: лише стандартна анотація jakarta.transaction.Transactional (Jakarta EE API, не Spring).
+         Лаба 9: стандартна анотація jakarta.annotation.security.RolesAllowed - доступ до методів за ролями. -->
     <dependencies>
+        <dependency>
+            <groupId>jakarta.transaction</groupId>
+            <artifactId>jakarta.transaction-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

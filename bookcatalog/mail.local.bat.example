@@ -1,0 +1,9 @@
+@echo off
+rem Lab 7: Gmail SMTP settings for run.bat.
+rem 1. Copy this file to mail.local.bat (same folder). mail.local.bat is in .gitignore - it never goes to GitHub.
+rem 2. Fill in the three values below. No spaces around "=".
+rem    MAIL_PASSWORD is a 16-letter Google App Password (Google Account - Security - App passwords),
+rem    NOT your usual Gmail password. Type it without spaces.
+set MAIL_USERNAME=your.name@gmail.com
+set MAIL_PASSWORD=abcdabcdabcdabcd
+set MAIL_TO=your.name@gmail.com

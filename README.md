@@ -1,6 +1,6 @@
 # Сучасні фреймворки програмування
 
-Практичні завдання з розробки веб-застосунків на Java (Jakarta Servlet, Javalin, Maven, Jetty, JDBC/H2).
+Практичні завдання з розробки веб-застосунків на Java (Jakarta Servlet, Javalin, Spring Boot, Spring MVC, Thymeleaf, FreeMarker, JPA/Hibernate, Flyway, Maven, Jetty, H2).
 
 **Студент:** Гаврилов М. А. · **Група:** ІН.м-62 · **Викладач:** П'ятаченко Владислав Юрійович
 **Відеоуроки:** [Плейлист на YouTube](https://www.youtube.com/playlist?list=PLL7moOBKwnWzkdIkVD-bRsouxyARK7qLu)
@@ -12,12 +12,17 @@
 | 1 | Базовий додаток «Книга відгуків» (Maven + Jetty + JDBC/H2) | [guestbook](guestbook/) | [PDF](Zvit_Katalog/lab_1.pdf) |
 | 2 | Трирівнева архітектура: core / persistence / web, ArchUnit | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_2.pdf) |
 | 3 | Мікрофреймворк Javalin: маршрути, Context, middleware (гілка `lab3-javalin`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_3.pdf) |
+| 4 | Spring Core & Boot: біни, DI, `@Bean`, `application.yaml` (гілка `lab4-spring`) | [bookcatalog/boot](bookcatalog/boot/) | [PDF](Zvit_Katalog/lab_4.pdf) |
+| 5 | Spring MVC: DispatcherServlet, `@RestController`, `@EnableWebMvc`, обробка помилок (гілка `lab5-mvc`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_5.pdf) |
+| 6 | Thymeleaf: шаблони, форма з form binding, фрагменти, локалізація (гілка `lab6-thymeleaf`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_6.pdf) |
+| 7 | FreeMarker: HTML-лист про нову книгу через Gmail SMTP (гілка `lab7-freemarker`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_7.pdf) |
+| 8 | JPA/Hibernate, Spring Data, Flyway, сторінка коментарів користувача (гілка `lab8-jpa`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_8.pdf) |
 
 Опис, ендпоїнти і деталі кожного завдання — у README його каталогу.
 
 ## Середовище
 
-JDK 21 · Maven 3.9 · Jetty 11 · H2 2.3 · Jackson 2.18 · SLF4J + Logback · JUnit 5 · ArchUnit 1.3 · Javalin 6.7
+JDK 21 · Maven 3.9 · Jetty 11 · H2 2.3/2.4 · Jackson 2.18 · SLF4J + Logback · JUnit 5/6 · ArchUnit 1.3 · Javalin 6.7 · Spring Boot 4.1 · Hibernate 7 · Flyway 12
 
 ## Запуск
 
@@ -28,5 +33,10 @@ JDK 21 · Maven 3.9 · Jetty 11 · H2 2.3 · Jackson 2.18 · SLF4J + Logback · 
 | 1 | `cd guestbook` → `mvn jetty:run` | `run.bat` | http://localhost:8080/ |
 | 2 | `cd bookcatalog` → `mvn clean install` → `mvn -pl web jetty:run` | `test.bat`, `run.bat` | http://localhost:8080/ |
 | 3 | `git checkout lab3-javalin` → `cd bookcatalog` → `mvn install` → `mvn -pl web exec:java` | `run-javalin.bat` | http://localhost:7070/books |
+| 4 | `git checkout lab4-spring` → `cd bookcatalog` → `mvn install` → `mvn -pl boot spring-boot:run` | `run-boot.bat` | http://localhost:8081/info |
+| 5 | `git checkout lab5-mvc` → `cd bookcatalog` → `mvn install` → `mvn -pl web spring-boot:run` | `test.bat`, `run.bat`, `curl-check.bat` | http://localhost:8080/books |
+| 6 | `git checkout lab6-thymeleaf` → `cd bookcatalog` → `mvn install` → `mvn -pl web spring-boot:run` | `test.bat`, `run.bat`, `curl-check.bat` | http://localhost:8080/books |
+| 7 | як лаба 6 (гілка `lab7-freemarker`); пошта — `mail.local.bat` за зразком `mail.local.bat.example` | `test.bat`, `run.bat` | http://localhost:8080/books/add |
+| 8 | як лаба 6 (гілка `lab8-jpa`); H2 Console — `/h2-console` | `test.bat`, `run.bat`, `curl-check.bat` | http://localhost:8080/users/1/comments |
 
-Лаби 1 і 2 використовують порт 8080, тож одночасно працює лише одна з них.
+Команди лаби 2 — для гілки `main`. Лаби 1, 2, 5, 6, 7 і 8 використовують порт 8080, тож одночасно працює лише одна з них.

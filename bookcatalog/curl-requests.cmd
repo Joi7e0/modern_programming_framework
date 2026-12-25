@@ -1,0 +1,44 @@
+@echo off
+rem Lab 9: Spring Security for the JSON API (HTTP Basic) and pages (form login), checked with curl.
+rem Called from curl-check.bat. Test users from Flyway: olena (USER), maksym (ADMIN), password "password".
+set B=http://localhost:8080
+set T=%TEMP%\bookcatalog-curl
+
+echo ===== 1. Guest: API without login -^> 401 Unauthorized =====
+echo ^> curl -s -i %B%/api/books
+curl -s -i "%B%/api/books" | findstr /b /c:"HTTP" /c:"WWW-Authenticate"
+echo.
+
+echo ===== 2. Guest: HTML page -^> 302 redirect to /login =====
+echo ^> curl -s -i %B%/books
+curl -s -i "%B%/books" | findstr /b /c:"HTTP" /c:"Location"
+echo.
+
+echo ===== 3. USER olena with HTTP Basic -^> 200 =====
+echo ^> curl -s -u olena:password "%B%/api/books?size=2"
+curl -s -w "\n[HTTP %%{http_code}]\n" -u olena:password "%B%/api/books?size=2"
+echo.
+
+echo ===== 4. Wrong password -^> 401 =====
+echo ^> curl -s -u olena:wrong %B%/api/books
+curl -s -o nul -w "[HTTP %%{http_code}]\n" -u olena:wrong "%B%/api/books"
+echo.
+
+echo ===== 5. USER olena adds a comment (author = logged-in user) -^> 201 =====
+echo ^> curl -s -u olena:password -X POST %B%/api/comments -H "Content-Type: application/json" -d "{\"bookId\": 2, \"text\": \"Checked via curl\"}"
+curl -s -o "%T%.json" -w "[HTTP %%{http_code}]\n" -u olena:password -X POST "%B%/api/comments" -H "Content-Type: application/json" -d "{\"bookId\": 2, \"text\": \"Checked via curl\"}"
+type "%T%.json"
+echo.
+for /f "tokens=2 delims=:," %%i in ('type "%T%.json"') do set CID=%%i
+echo.
+
+echo ===== 6. USER olena tries to delete it -^> 403 Forbidden (only ADMIN) =====
+echo ^> curl -s -u olena:password -X DELETE %B%/api/books/2/comments/%CID%
+curl -s -o nul -w "[HTTP %%{http_code}]\n" -u olena:password -X DELETE "%B%/api/books/2/comments/%CID%"
+echo.
+
+echo ===== 7. ADMIN maksym deletes it -^> 204 =====
+echo ^> curl -s -u maksym:password -X DELETE %B%/api/books/2/comments/%CID%
+curl -s -o nul -w "[HTTP %%{http_code}]\n" -u maksym:password -X DELETE "%B%/api/books/2/comments/%CID%"
+
+del "%T%.json" 2>nul
