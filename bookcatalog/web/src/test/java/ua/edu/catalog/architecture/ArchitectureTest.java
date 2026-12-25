@@ -52,6 +52,17 @@ class ArchitectureTest {
                 .check(classes);
     }
 
+    /** Лаба 10: аспекти (наскрізна логіка) - лише у web.aop; core про AOP не знає. */
+    @Test
+    void aspectsResideOnlyInWebAop() {
+        classes().that().areAnnotatedWith(org.aspectj.lang.annotation.Aspect.class)
+                .should().resideInAPackage("ua.edu.catalog.web.aop..")
+                .check(classes);
+        noClasses().that().resideInAPackage(CORE)
+                .should().dependOnClassesThat().resideInAPackage("org.aspectj..")
+                .check(classes);
+    }
+
     @Test
     void controllersResideOnlyInWebController() {
         classes().that().haveSimpleNameEndingWith("Controller")

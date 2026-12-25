@@ -7,7 +7,8 @@
 `lab5-mvc` — Spring MVC (JSON), `lab6-thymeleaf` — сторінки на Thymeleaf,
 `lab7-freemarker` — лаба 7: лист про нову книгу (FreeMarker + Gmail SMTP),
 `lab8-jpa` — лаба 8: JPA/Hibernate, Spring Data, Flyway, користувачі та їхні коментарі,
-`lab9-security` — лаба 9: Spring Security (вхід, реєстрація, ролі USER / ADMIN).
+`lab9-security` — лаба 9: Spring Security (вхід, реєстрація, ролі USER / ADMIN),
+`lab10-exceptions` — лаба 10: власні винятки, глобальний обробник помилок, AOP, Mockito-тести.
 
 ## Лаба 6. Thymeleaf
 
@@ -92,6 +93,29 @@ H2 Console: http://localhost:8080/h2-console, JDBC URL `jdbc:h2:file:./data/libr
 видаляє відгуки, відкриває H2 Console. Без прав - 403, API без входу - 401.
 Тестові користувачі: `olena`, `andriy`, `iryna` (USER), `maksym` (ADMIN), пароль `password`.
 Перевірка API: `curl-check.bat` (сервер має бути запущений).
+
+## Лаба 10. Винятки, AOP, тестування
+
+| Що | Де |
+|---|---|
+| `CommentService.delete(bookId, commentId, createdAt)`: перевірки, потім `repo.delete(bookId, commentId)` | `core/.../service` |
+| `InvalidCommentDeleteException`, `CommentTooOldException`, `BookNotFoundException` | `core/.../error` |
+| `GlobalApiExceptionHandler` (`@RestControllerAdvice`): виняток -> статус + `{"error", "status", "path"}` + лог | `web/.../http` |
+| `CommentsController`: `POST /comments/delete?bookId=&commentId=&createdAt=` (ADMIN, HTTP Basic) | `web/.../controller/api` |
+| `CommentServiceLoggingAspect` (`@Around`): аргументи, час, помилка `CommentService.delete` | `web/.../aop` |
+| `PageExceptionHandler` (`@ControllerAdvice`): помилка сторінки -> редирект на `/problem` з повідомленням | `web/.../controller` |
+| Тести: `CommentServiceTest` (Mockito), `CommentDeleteExceptionIT` (`@MockitoBean`), `CommentsDeleteEndpointTest` | `core/src/test`, `web/src/test` |
+
+| Запит | Відповідь |
+|---|---|
+| id <= 0, немає `createdAt` або `createdAt` не збігається з БД | 400 `InvalidCommentDeleteException` |
+| `createdAt` старше 24 годин | 400 "Коментар створено більше ніж 24 години тому і не може бути видалений" |
+| книги немає / відгуку немає в книзі | 404 |
+| USER / гість | 403 / 401 |
+| усе правильно | 200 `{"deleted": true, ...}` |
+
+Сервіс бере `createdAt` із запиту, але видаляє лише тоді, коли дата збігається з датою в БД.
+Перевірка: `test.bat`, потім `run.bat` і `curl-check.bat` (кроки 8-16); рядки `[AOP]` - у `run.log`.
 
 ## Структура
 

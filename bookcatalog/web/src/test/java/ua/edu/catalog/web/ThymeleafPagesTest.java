@@ -97,10 +97,24 @@ class ThymeleafPagesTest {
                 .andExpect(content().string(containsString("Рік має бути числом")));
     }
 
+    /** Лаба 10: помилка сторінки -> редирект на /problem з flash-атрибутами. */
     @Test
-    void wrongPageParameterShowsErrorPage() throws Exception {
+    void wrongPageParameterRedirectsToProblemPage() throws Exception {
         mvc.perform(get("/books").param("page", "abc").header("Accept-Language", "uk"))
-                .andExpect(status().isBadRequest())
-                .andExpect(view().name("error"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/problem"))
+                .andExpect(flash().attribute("status", 400))
+                .andExpect(flash().attribute("message", "Неправильне значення параметра page: abc"));
+    }
+
+    @Test
+    void problemPageShowsMessageWithOriginalStatus() throws Exception {
+        mvc.perform(get("/problem").flashAttr("status", 404).flashAttr("error", "Not Found")
+                        .flashAttr("message", "Книгу з id=999 не знайдено").header("Accept-Language", "uk"))
+                .andExpect(status().isNotFound())
+                .andExpect(view().name("error"))
+                .andExpect(content().string(containsString("Книгу з id=999 не знайдено")));
+        // без помилки сторінка не потрібна
+        mvc.perform(get("/problem")).andExpect(redirectedUrl("/books"));
     }
 }

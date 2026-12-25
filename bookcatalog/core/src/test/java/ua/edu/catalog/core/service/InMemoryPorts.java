@@ -137,8 +137,9 @@ final class InMemoryPorts {
         }
 
         @Override
-        public boolean deleteById(long id) {
-            return data.remove(id) != null;
+        public boolean delete(long bookId, long commentId) {
+            Comment c = data.get(commentId);
+            return c != null && c.bookId() == bookId && data.remove(commentId) != null;
         }
     }
 }

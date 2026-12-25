@@ -1,6 +1,6 @@
 # Сучасні фреймворки програмування
 
-Практичні завдання з розробки веб-застосунків на Java (Jakarta Servlet, Javalin, Spring Boot, Spring MVC, Thymeleaf, FreeMarker, JPA/Hibernate, Flyway, Maven, Jetty, H2).
+Практичні завдання з розробки веб-застосунків на Java (Jakarta Servlet, Javalin, Spring Boot, Spring MVC, Thymeleaf, FreeMarker, JPA/Hibernate, Flyway, Spring Security, Maven, Jetty, H2).
 
 **Студент:** Гаврилов М. А. · **Група:** ІН.м-62 · **Викладач:** П'ятаченко Владислав Юрійович
 **Відеоуроки:** [Плейлист на YouTube](https://www.youtube.com/playlist?list=PLL7moOBKwnWzkdIkVD-bRsouxyARK7qLu)
@@ -17,12 +17,14 @@
 | 6 | Thymeleaf: шаблони, форма з form binding, фрагменти, локалізація (гілка `lab6-thymeleaf`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_6.pdf) |
 | 7 | FreeMarker: HTML-лист про нову книгу через Gmail SMTP (гілка `lab7-freemarker`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_7.pdf) |
 | 8 | JPA/Hibernate, Spring Data, Flyway, сторінка коментарів користувача (гілка `lab8-jpa`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_8.pdf) |
+| 9 | Spring Security: вхід, реєстрація, ролі USER / ADMIN, захист API (гілка `lab9-security`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_9.pdf) |
+| 10 | Обробка винятків, AOP, тести з Mockito: видалення коментаря (гілка `lab10-exceptions`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_10.pdf) |
 
 Опис, ендпоїнти і деталі кожного завдання — у README його каталогу.
 
 ## Середовище
 
-JDK 21 · Maven 3.9 · Jetty 11 · H2 2.3/2.4 · Jackson 2.18 · SLF4J + Logback · JUnit 5/6 · ArchUnit 1.3 · Javalin 6.7 · Spring Boot 4.1 · Hibernate 7 · Flyway 12
+JDK 21 · Maven 3.9 · Jetty 11 · H2 2.3/2.4 · Jackson 2.18 · SLF4J + Logback · JUnit 5/6 · ArchUnit 1.3 · Javalin 6.7 · Spring Boot 4.1 · Hibernate 7 · Flyway 12 · Spring Security 7 · Spring AOP · Mockito
 
 ## Запуск
 
@@ -38,5 +40,7 @@ JDK 21 · Maven 3.9 · Jetty 11 · H2 2.3/2.4 · Jackson 2.18 · SLF4J + Logback
 | 6 | `git checkout lab6-thymeleaf` → `cd bookcatalog` → `mvn install` → `mvn -pl web spring-boot:run` | `test.bat`, `run.bat`, `curl-check.bat` | http://localhost:8080/books |
 | 7 | як лаба 6 (гілка `lab7-freemarker`); пошта — `mail.local.bat` за зразком `mail.local.bat.example` | `test.bat`, `run.bat` | http://localhost:8080/books/add |
 | 8 | як лаба 6 (гілка `lab8-jpa`); H2 Console — `/h2-console` | `test.bat`, `run.bat`, `curl-check.bat` | http://localhost:8080/users/1/comments |
+| 9 | як лаба 6 (гілка `lab9-security`); вхід `maksym` / `password` (ADMIN) | `test.bat`, `run.bat`, `curl-check.bat` | http://localhost:8080/login |
+| 10 | як лаба 6 (гілка `lab10-exceptions`); `POST /comments/delete` | `test.bat`, `run.bat`, `curl-check.bat` | http://localhost:8080/login |
 
-Команди лаби 2 — для гілки `main`. Лаби 1, 2, 5, 6, 7 і 8 використовують порт 8080, тож одночасно працює лише одна з них.
+Команди лаби 2 — для гілки `main`. Лаби 1, 2, 5-10 використовують порт 8080, тож одночасно працює лише одна з них.
