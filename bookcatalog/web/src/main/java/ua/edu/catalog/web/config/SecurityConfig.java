@@ -40,11 +40,14 @@ public class SecurityConfig {
         return passwordEncoder::encode;
     }
 
-    /** JSON API: лише автентифіковані користувачі (HTTP Basic), змінювати книги і видаляти відгуки - ADMIN. */
+    /**
+     * JSON API: лише автентифіковані користувачі (HTTP Basic), змінювати книги і видаляти відгуки - ADMIN.
+     * Лаба 10: сюди ж POST /comments/delete (anyRequest -> ADMIN).
+     */
     @Bean
     @Order(1)
     public SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
-        http.securityMatcher("/api/**")
+        http.securityMatcher("/api/**", "/comments/**")
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/**").hasAnyRole(USER, ADMIN)
                         .requestMatchers(HttpMethod.POST, "/api/comments").hasAnyRole(USER, ADMIN)

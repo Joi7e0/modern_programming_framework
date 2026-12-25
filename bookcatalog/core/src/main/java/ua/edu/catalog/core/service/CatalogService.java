@@ -1,6 +1,6 @@
 package ua.edu.catalog.core.service;
 
-import ua.edu.catalog.core.error.NotFoundException;
+import ua.edu.catalog.core.error.BookNotFoundException;
 import ua.edu.catalog.core.error.ValidationException;
 import ua.edu.catalog.core.model.Book;
 import ua.edu.catalog.core.page.Page;
@@ -44,7 +44,7 @@ public class CatalogService {
             throw new ValidationException("book id must be a positive number");
         }
         return catalog.findById(id)
-                .orElseThrow(() -> new NotFoundException("Book " + id + " not found"));
+                .orElseThrow(() -> new BookNotFoundException(id));
     }
 
     /** Додає книгу. Пробіли по краях обрізаються, порожній опис зберігається як null. */
@@ -69,7 +69,7 @@ public class CatalogService {
     public Book deleteBook(long id) {
         Book book = getBook(id);
         if (!catalog.deleteById(id)) {
-            throw new NotFoundException("Book " + id + " not found");
+            throw new BookNotFoundException(id);
         }
         return book;
     }

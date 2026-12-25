@@ -64,10 +64,12 @@ public class CommentJpaAdapter implements CommentRepositoryPort {
         return EntityMapper.toComment(comments.save(comment));
     }
 
+    /** Лаба 10: видаляє відгук, лише якщо він належить вказаній книзі. */
     @Override
     @Transactional
-    public boolean deleteById(long id) {
-        Optional<CommentEntity> comment = comments.findById(id);
+    public boolean delete(long bookId, long commentId) {
+        Optional<CommentEntity> comment = comments.findById(commentId)
+                .filter(c -> c.getBook().getId() == bookId);
         comment.ifPresent(comments::delete);
         return comment.isPresent();
     }

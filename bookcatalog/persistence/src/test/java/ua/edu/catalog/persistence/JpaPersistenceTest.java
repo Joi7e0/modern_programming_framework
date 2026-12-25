@@ -114,6 +114,18 @@ class JpaPersistenceTest {
     }
 
     @Test
+    void commentIsDeletedOnlyFromItsBook() {
+        long cleanCode = bookRepository.findAll().stream()
+                .filter(b -> b.getTitle().equals("Clean Code")).findFirst().orElseThrow().getId();
+        Comment c = comments.findByBookId(cleanCode).get(0);
+
+        assertFalse(comments.delete(cleanCode + 1, c.id()));
+        assertTrue(comments.findById(c.id()).isPresent());
+        assertTrue(comments.delete(cleanCode, c.id()));
+        assertFalse(comments.findById(c.id()).isPresent());
+    }
+
+    @Test
     void usersAreSortedByUsername() {
         assertEquals(List.of("andriy", "iryna", "maksym", "olena"),
                 users.findAll().stream().map(u -> u.username()).toList());

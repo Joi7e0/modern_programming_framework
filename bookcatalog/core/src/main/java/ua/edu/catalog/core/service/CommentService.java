@@ -1,6 +1,8 @@
 package ua.edu.catalog.core.service;
 
-import ua.edu.catalog.core.error.BusinessRuleException;
+import ua.edu.catalog.core.error.BookNotFoundException;
+import ua.edu.catalog.core.error.CommentTooOldException;
+import ua.edu.catalog.core.error.InvalidCommentDeleteException;
 import ua.edu.catalog.core.error.NotFoundException;
 import ua.edu.catalog.core.error.ValidationException;
 import ua.edu.catalog.core.model.Comment;
@@ -11,6 +13,7 @@ import jakarta.transaction.Transactional;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Objects;
@@ -60,30 +63,58 @@ public class CommentService {
     }
 
     /**
-     * Видаляє відгук, якщо з моменту створення минуло не більше 24 годин.
+     * Лаба 10: видалення відгуку з валідацією і власними винятками.
+     * Порт репозиторію викликається лише після успішних перевірок.
+     *
+     * @param createdAt дата створення відгуку з запиту; має збігатися з датою в БД (захист від підробки)
+     * @throws InvalidCommentDeleteException id не додатні, немає createdAt або createdAt не збігається з БД
+     * @throws CommentTooOldException        відгук старший за 24 години
+     * @throws BookNotFoundException         книги немає
+     * @throws NotFoundException             відгуку немає в цій книзі
+     */
+    @Transactional
+    @RolesAllowed(UserService.ROLE_ADMIN)
+    public void delete(long bookId, long commentId, Instant createdAt) {
+        if (bookId <= 0 || commentId <= 0) {
+            throw new InvalidCommentDeleteException("bookId і commentId мають бути додатними числами");
+        }
+        if (createdAt == null) {
+            throw new InvalidCommentDeleteException("Не вказано дату створення коментаря (createdAt)");
+        }
+        if (Duration.between(createdAt, clock.instant()).compareTo(DELETE_WINDOW) > 0) {
+            throw new CommentTooOldException();
+        }
+        catalog.getBook(bookId); // BookNotFoundException
+        Comment stored = comments.findById(commentId)
+                .filter(c -> c.bookId() == bookId)
+                .orElseThrow(() -> new NotFoundException(
+                        "Коментар " + commentId + " не знайдено в книзі " + bookId));
+        // порівнюємо з точністю до мілісекунд - так дата зберігається в БД
+        if (!stored.createdAt().truncatedTo(ChronoUnit.MILLIS).equals(createdAt.truncatedTo(ChronoUnit.MILLIS))) {
+            throw new InvalidCommentDeleteException("createdAt не збігається з датою створення коментаря");
+        }
+        if (!comments.delete(bookId, commentId)) {
+            throw new NotFoundException("Коментар " + commentId + " не знайдено в книзі " + bookId);
+        }
+    }
+
+    /**
+     * Видалення через JSON API (DELETE /api/books/{id}/comments/{commentId}): дата береться з БД,
+     * далі ті самі перевірки, що й у {@link #delete(long, long, Instant)}.
      * @return видалений відгук (для логування на верхньому рівні)
-     * @throws NotFoundException      книги/відгуку немає або відгук належить іншій книзі
-     * @throws BusinessRuleException  вікно у 24 години минуло
      */
     @Transactional
     @RolesAllowed(UserService.ROLE_ADMIN)
     public Comment deleteComment(long bookId, long commentId) {
-        if (commentId <= 0) {
-            throw new ValidationException("comment id must be a positive number");
+        if (bookId <= 0 || commentId <= 0) {
+            throw new InvalidCommentDeleteException("bookId і commentId мають бути додатними числами");
         }
         catalog.getBook(bookId);
         Comment comment = comments.findById(commentId)
                 .filter(c -> c.bookId() == bookId)
                 .orElseThrow(() -> new NotFoundException(
-                        "Comment " + commentId + " not found for book " + bookId));
-
-        if (!canDelete(comment)) {
-            throw new BusinessRuleException("Comment " + commentId
-                    + " is older than 24 hours and can no longer be deleted");
-        }
-        if (!comments.deleteById(commentId)) {
-            throw new NotFoundException("Comment " + commentId + " not found for book " + bookId);
-        }
+                        "Коментар " + commentId + " не знайдено в книзі " + bookId));
+        delete(bookId, commentId, comment.createdAt());
         return comment;
     }
 

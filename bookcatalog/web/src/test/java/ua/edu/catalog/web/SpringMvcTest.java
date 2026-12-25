@@ -94,16 +94,20 @@ class SpringMvcTest {
 
     @Test
     void errorsHaveStatusAndJsonBody() throws Exception {
-        mvc.perform(get("/api/books/999")).andExpect(status().isNotFound()).andExpect(jsonPath("$.status").value(404));
+        // лаба 10: єдиний формат {"error": "текст", "status": ..., "path": ...}
+        mvc.perform(get("/api/books/999")).andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Книгу з id=999 не знайдено"))
+                .andExpect(jsonPath("$.path").value("/api/books/999"));
         mvc.perform(get("/api/books/abc")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/books/0")).andExpect(status().isBadRequest());
         mvc.perform(post("/api/comments").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"bookId\": 1, \"text\": \"\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("text is required"));
+                .andExpect(jsonPath("$.error").value("text is required"));
         mvc.perform(post("/api/comments").contentType(MediaType.APPLICATION_JSON).content("{\"text\": \"x\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("bookId is required"));
+                .andExpect(jsonPath("$.error").value("bookId is required"));
         mvc.perform(post("/api/comments").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"bookId\": 999, \"text\": \"x\"}"))
                 .andExpect(status().isNotFound());
