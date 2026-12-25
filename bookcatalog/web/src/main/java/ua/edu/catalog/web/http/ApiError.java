@@ -2,22 +2,13 @@ package ua.edu.catalog.web.http;
 
 import java.time.Instant;
 
-/** Уніфікований формат помилки (як у попередніх лабах). */
-public record ApiError(String timestamp, int status, String error, String message, String path) {
+/**
+ * Єдиний формат помилки JSON API (лаба 10): {"error": "текст", "status": 400, "path": "/...", "timestamp": "..."}.
+ * error - зрозуміле повідомлення для клієнта (текст винятку), status - HTTP-код.
+ */
+public record ApiError(String error, int status, String path, String timestamp) {
 
     public static ApiError of(int status, String message, String path) {
-        return new ApiError(Instant.now().toString(), status, reason(status), message, path);
-    }
-
-    static String reason(int status) {
-        return switch (status) {
-            case 400 -> "Bad Request";
-            case 404 -> "Not Found";
-            case 405 -> "Method Not Allowed";
-            case 409 -> "Conflict";
-            case 415 -> "Unsupported Media Type";
-            case 500 -> "Internal Server Error";
-            default -> "HTTP " + status;
-        };
+        return new ApiError(message, status, path, Instant.now().toString());
     }
 }

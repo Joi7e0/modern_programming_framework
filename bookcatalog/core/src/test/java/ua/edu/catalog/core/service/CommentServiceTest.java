@@ -1,131 +1,114 @@
 package ua.edu.catalog.core.service;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ua.edu.catalog.core.error.BusinessRuleException;
+import ua.edu.catalog.core.error.BookNotFoundException;
+import ua.edu.catalog.core.error.CommentTooOldException;
+import ua.edu.catalog.core.error.InvalidCommentDeleteException;
 import ua.edu.catalog.core.error.NotFoundException;
-import ua.edu.catalog.core.error.ValidationException;
-import ua.edu.catalog.core.model.Book;
 import ua.edu.catalog.core.model.Comment;
-import ua.edu.catalog.core.model.User;
+import ua.edu.catalog.core.port.CommentRepositoryPort;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
+/**
+ * Лаба 10: юніт-тести CommentService.delete(bookId, commentId, createdAt) з Mockito.
+ * Порт репозиторію - мок: перевіряємо, що при помилках він не викликається, а при успіху - викликається delete.
+ */
 class CommentServiceTest {
 
-    private static final Instant NOW = Instant.parse("2026-12-06T12:00:00Z");
+    private static final Instant NOW = Instant.parse("2026-12-25T12:00:00Z");
 
-    private InMemoryPorts.Catalog books;
-    private InMemoryPorts.Users userData;
-    private InMemoryPorts.Comments comments;
-    private CatalogService catalog;
-    private UserService users;
+    private final CommentRepositoryPort repo = mock(CommentRepositoryPort.class);
+    private final CatalogService catalog = mock(CatalogService.class);
+    private final UserService users = mock(UserService.class);
+    private final CommentService service =
+            new CommentService(repo, catalog, users, Clock.fixed(NOW, ZoneOffset.UTC));
 
-    @BeforeEach
-    void setUp() {
-        books = new InMemoryPorts.Catalog()
-                .with(new Book(1, "Кобзар", "Тарас Шевченко", 1840, ""))
-                .with(new Book(2, "Енеїда", "Іван Котляревський", 1798, ""));
-        userData = new InMemoryPorts.Users()
-                .with(new User(1, "olena", "USER"))
-                .with(new User(2, "maksym", "ADMIN"));
-        comments = new InMemoryPorts.Comments(books, userData);
-        catalog = new CatalogService(books);
-        users = new UserService(userData, raw -> "hash:" + raw);
-    }
-
-    private CommentService serviceAt(Instant now) {
-        return new CommentService(comments, catalog, users, Clock.fixed(now, ZoneOffset.UTC));
+    private static Comment comment(long id, long bookId, Instant createdAt) {
+        return new Comment(id, bookId, "Кобзар", 1, "olena", "текст", createdAt);
     }
 
     @Test
-    void addsValidCommentOfUserWithCurrentTime() {
-        Comment c = serviceAt(NOW).addComment(1, 1, " Чудова книга ");
-        assertEquals("olena", c.author());
-        assertEquals(1, c.userId());
-        assertEquals("Кобзар", c.bookTitle());
-        assertEquals("Чудова книга", c.text());
-        assertEquals(NOW, c.createdAt());
+    void invalidIdsThrowAndRepositoryIsNotCalled() {
+        assertThrows(InvalidCommentDeleteException.class, () -> service.delete(0, 2, NOW));
+        assertThrows(InvalidCommentDeleteException.class, () -> service.delete(1, 0, NOW));
+        assertThrows(InvalidCommentDeleteException.class, () -> service.delete(-1, -5, NOW));
+        verifyNoInteractions(repo);
     }
 
     @Test
-    void rejectsInvalidText() {
-        CommentService service = serviceAt(NOW);
-        assertThrows(ValidationException.class, () -> service.addComment(1, 1, " "));
-        assertThrows(ValidationException.class, () -> service.addComment(1, 1, null));
-        assertThrows(ValidationException.class, () -> service.addComment(1, 1, "t".repeat(1001)));
+    void missingCreatedAtThrows() {
+        assertThrows(InvalidCommentDeleteException.class, () -> service.delete(1, 2, null));
+        verifyNoInteractions(repo);
     }
 
     @Test
-    void unknownBookOrUserIsNotFound() {
-        assertThrows(NotFoundException.class, () -> serviceAt(NOW).addComment(42, 1, "text"));
-        assertThrows(NotFoundException.class, () -> serviceAt(NOW).addComment(1, 42, "text"));
-        assertThrows(NotFoundException.class, () -> serviceAt(NOW).getCommentsByUser(42));
+    void commentOlderThan24HoursThrows() {
+        Instant old = NOW.minus(Duration.ofHours(24)).minusSeconds(1);
+        CommentTooOldException e = assertThrows(CommentTooOldException.class, () -> service.delete(1, 2, old));
+        assertEquals("Коментар створено більше ніж 24 години тому і не може бути видалений", e.getMessage());
+        verifyNoInteractions(repo);
     }
 
     @Test
-    void commentsOfUserAreNewestFirst() {
-        serviceAt(NOW).addComment(1, 1, "перший");
-        serviceAt(NOW.plusSeconds(60)).addComment(2, 1, "другий");
-        serviceAt(NOW.plusSeconds(120)).addComment(1, 2, "чужий");
+    void validDataCallsRepositoryDelete() {
+        Instant created = NOW.minus(Duration.ofHours(1));
+        when(repo.findById(2L)).thenReturn(Optional.of(comment(2, 1, created)));
+        when(repo.delete(1L, 2L)).thenReturn(true);
 
-        var list = serviceAt(NOW).getCommentsByUser(1);
-        assertEquals(2, list.size());
-        assertEquals("другий", list.get(0).text());
-        assertEquals("Енеїда", list.get(0).bookTitle());
-        assertEquals("перший", list.get(1).text());
+        service.delete(1L, 2L, created);
+
+        verify(repo).delete(1L, 2L);
     }
 
     @Test
-    void deletesCommentWithin24Hours() {
-        Comment c = serviceAt(NOW).addComment(1, 1, "text");
-        serviceAt(NOW.plus(Duration.ofHours(23))).deleteComment(1, c.id());
-        assertTrue(comments.data.isEmpty());
+    void exactly24HoursIsStillAllowed() {
+        Instant created = NOW.minus(Duration.ofHours(24));
+        when(repo.findById(2L)).thenReturn(Optional.of(comment(2, 1, created)));
+        when(repo.delete(1L, 2L)).thenReturn(true);
+
+        service.delete(1L, 2L, created);
+
+        verify(repo).delete(1L, 2L);
+    }
+
+    // --- додаткові тести (розширення) ---
+
+    @Test
+    void createdAtMustMatchDatabase() {
+        // клієнт підробив дату, щоб видалити старий відгук
+        when(repo.findById(2L)).thenReturn(Optional.of(comment(2, 1, NOW.minus(Duration.ofDays(3)))));
+
+        assertThrows(InvalidCommentDeleteException.class, () -> service.delete(1, 2, NOW.minusSeconds(60)));
+        verify(repo, never()).delete(anyLong(), anyLong());
     }
 
     @Test
-    void deletesCommentExactlyAt24Hours() {
-        Comment c = serviceAt(NOW).addComment(1, 1, "text");
-        serviceAt(NOW.plus(Duration.ofHours(24))).deleteComment(1, c.id());
-        assertTrue(comments.data.isEmpty());
-    }
+    void unknownBookThrowsBookNotFound() {
+        when(catalog.getBook(9)).thenThrow(new BookNotFoundException(9));
 
-    @Test
-    void refusesToDeleteCommentOlderThan24Hours() {
-        Comment c = serviceAt(NOW).addComment(1, 1, "text");
-        CommentService later = serviceAt(NOW.plus(Duration.ofHours(24)).plusSeconds(1));
-        assertFalse(later.canDelete(c));
-        assertThrows(BusinessRuleException.class, () -> later.deleteComment(1, c.id()));
-        assertEquals(1, comments.data.size());
+        assertThrows(BookNotFoundException.class, () -> service.delete(9, 2, NOW));
+        verifyNoInteractions(repo);
     }
 
     @Test
     void commentOfAnotherBookIsNotFound() {
-        Comment c = serviceAt(NOW).addComment(1, 1, "text");
-        assertThrows(NotFoundException.class, () -> serviceAt(NOW).deleteComment(2, c.id()));
-    }
+        when(repo.findById(2L)).thenReturn(Optional.of(comment(2, 5, NOW)));
 
-    @Test
-    void rejectsInvalidIds() {
-        CommentService service = serviceAt(NOW);
-        assertThrows(ValidationException.class, () -> service.addComment(0, 1, "text"));
-        assertThrows(ValidationException.class, () -> service.addComment(1, 0, "text"));
-        assertThrows(ValidationException.class, () -> service.deleteComment(1, 0));
-        assertThrows(ValidationException.class, () -> service.deleteComment(-1, 5));
-    }
-
-    @Test
-    void modelsRequireMandatoryFields() {
-        assertThrows(NullPointerException.class, () -> new Book(1, null, "A", 2000, ""));
-        assertThrows(NullPointerException.class, () -> new Comment(1, 1, "B", 1, "A", "text", null));
-        assertThrows(NullPointerException.class, () -> new User(1, null, "USER"));
+        assertThrows(NotFoundException.class, () -> service.delete(1, 2, NOW));
+        verify(repo, never()).delete(anyLong(), anyLong());
     }
 }

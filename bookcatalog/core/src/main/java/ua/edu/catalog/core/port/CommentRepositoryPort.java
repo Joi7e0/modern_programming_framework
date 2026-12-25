@@ -19,5 +19,6 @@ public interface CommentRepositoryPort {
 
     Comment save(long bookId, long userId, String text, Instant createdAt);
 
-    boolean deleteById(long id);
+    /** Лаба 10: видаляє відгук, лише якщо він належить цій книзі. false - такого відгуку в книзі немає. */
+    boolean delete(long bookId, long commentId);
 }

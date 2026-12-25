@@ -113,8 +113,8 @@ class JpaPagesTest {
                 .andExpect(content().string(containsString("maksym")))
                 .andExpect(content().string(containsString("ADMIN")));
         mvc.perform(get("/users/99/comments"))
-                .andExpect(status().isNotFound())
-                .andExpect(view().name("error"));
+                .andExpect(redirectedUrl("/problem"))
+                .andExpect(flash().attribute("status", 404));
     }
 
     @Test
@@ -128,6 +128,8 @@ class JpaPagesTest {
                 .andExpect(flash().attribute("deletedTitle", "Каскад"));
 
         assertTrue(comments.getCommentsByUser(4).stream().noneMatch(c -> c.bookId() == book.id()));
-        mvc.perform(get("/books/" + book.id())).andExpect(status().isNotFound());
+        mvc.perform(get("/books/" + book.id()))
+                .andExpect(redirectedUrl("/problem"))
+                .andExpect(flash().attribute("message", "Книгу з id=" + book.id() + " не знайдено"));
     }
 }
