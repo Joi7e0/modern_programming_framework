@@ -17,17 +17,17 @@ spring:
     enabled: false
     template-loader-path: classpath:/templates/
     charset: UTF-8
-  # Лаба 8: H2-файл з новою схемою (стара база data/catalog більше не використовується).
+  # Лаба 11: підключення до БД - зі змінних середовища (на Render - PostgreSQL), без них - локальний H2-файл.
   # ./data рахується від каталогу запуску: при mvn -pl web spring-boot:run це bookcatalog/web/data
   datasource:
-    url: jdbc:h2:file:./data/library;AUTO_SERVER=TRUE
-    username: sa
-    password: ""
-  # JPA/Hibernate: схему створює і змінює лише Flyway; SQL-запити Hibernate видно в лозі
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:file:./data/library;AUTO_SERVER=TRUE}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  # JPA/Hibernate: схему створює і змінює лише Flyway; Hibernate лише звіряє її з сутностями (validate)
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: none
+      ddl-auto: validate
     show-sql: true
     properties:
       hibernate:
@@ -56,7 +56,8 @@ spring:
       "[mail.smtp.writetimeout]": 10000
 
 server:
-  port: 8080
+  # Render передає порт у змінній PORT
+  port: ${PORT:8080}
   servlet:
     session:
       # сесія лише через cookie: без ;jsessionid=... в адресі після redirect
@@ -67,7 +68,30 @@ catalog:
   mail:
     # кому надсилати лист про нову книгу
     to: ${MAIL_TO:}
-    catalog-url: http://localhost:8080/books
+    # Лаба 11: публічна адреса застосунку (на Render - APP_BASE_URL)
+    catalog-url: ${APP_BASE_URL:http://localhost:8080}/books
+
+# Лаба 11: Actuator - назовні лише health і info (без деталей і без інших endpoint-ів)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+  # пошта необов'язкова (на Render SMTP заблоковано), тож її недоступність не робить застосунок DOWN (503)
+  health:
+    mail:
+      enabled: false
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Book catalog
+    description: "Лаби з курсу «Сучасні фреймворки програмування»: core / persistence / web"
 
 logging:
   charset:

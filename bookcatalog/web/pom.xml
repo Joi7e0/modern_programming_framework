@@ -80,6 +80,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aspectj</artifactId>
         </dependency>
+        <!-- Лаба 11: Actuator - /actuator/health для health-check на Render -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
         <!-- перевірка полів форми (@NotBlank, @Size ...) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -15,3 +15,6 @@ versions.txt
 env-check.txt
 
 mail.local.bat
+
+# лаба 11: адреса хмарної БД з паролем (для db-check.bat)
+db.local.bat

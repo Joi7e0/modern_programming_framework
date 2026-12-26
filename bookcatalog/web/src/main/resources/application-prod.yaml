@@ -1,0 +1,31 @@
+# Лаба 11: профіль prod для Render (вмикається змінною SPRING_PROFILES_ACTIVE=prod у Dockerfile).
+# Доповнює application.yaml: БД і порт уже беруться зі змінних середовища
+# SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD і PORT.
+
+spring:
+  datasource:
+    hikari:
+      # безкоштовна PostgreSQL на Render має мало з'єднань, застосунку вистачає кількох
+      maximum-pool-size: 5
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+  thymeleaf:
+    cache: true
+  # H2 Console у хмарі не потрібна
+  h2:
+    console:
+      enabled: false
+
+server:
+  # Render приймає HTTPS і передає запит далі з X-Forwarded-*: редиректи (наприклад, на /login) лишаються https
+  forward-headers-strategy: native
+
+logging:
+  level:
+    root: INFO
+    ua.edu.catalog: INFO
+    org.hibernate.SQL: WARN
+    org.flywaydb.core.internal.command: INFO

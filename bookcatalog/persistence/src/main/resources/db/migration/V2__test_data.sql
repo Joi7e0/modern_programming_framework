@@ -25,7 +25,8 @@ INSERT INTO users (username, password, role) VALUES
 
 -- відгуки: книга і користувач шукаються за назвою та іменем, а не за числовими id
 INSERT INTO comments (book_id, user_id, text, created_at)
-SELECT b.id, u.id, c.text, DATEADD(MINUTE, -c.minutes_ago, CURRENT_TIMESTAMP)
+-- Лаба 11: замість DATEADD (є лише в H2) - стандартний INTERVAL, працює і в H2, і в PostgreSQL
+SELECT b.id, u.id, c.text, CURRENT_TIMESTAMP - INTERVAL '1' MINUTE * c.minutes_ago
 FROM (VALUES
         ('Кобзар',         'olena',  'Перечитую щороку, кожного разу знаходжу щось нове.', 4320),
         ('Лісова пісня',   'olena',  'Найкраща п''єса для читання вголос.', 1500),

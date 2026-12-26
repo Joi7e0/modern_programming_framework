@@ -67,6 +67,8 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/css/**", "/js/**", "/images/**", "/img/**").permitAll()
                         .requestMatchers("/login", "/register", "/error").permitAll()
+                        // лаба 11: health-check Render і інформація про застосунок - без входу
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/h2-console/**").hasRole(ADMIN)
                         .requestMatchers(HttpMethod.GET, "/books/add").hasRole(ADMIN)
                         .requestMatchers(HttpMethod.GET, "/books/**", "/users/**").hasAnyRole(USER, ADMIN)

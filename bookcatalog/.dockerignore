@@ -1,0 +1,10 @@
+# Лаба 11: що не потрапляє в Docker-образ (контекст збірки - папка bookcatalog)
+**/target
+**/data
+*.log
+# локальні файли з паролями
+mail.local.bat
+db.local.bat
+.idea
+*.iml
+.vscode
