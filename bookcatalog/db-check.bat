@@ -18,5 +18,5 @@ if not exist "%~dp0db.local.bat" (
 call "%~dp0db.local.bat"
 set PGCLIENTENCODING=UTF8
 set PGSSLMODE=require
-powershell -NoProfile -ExecutionPolicy Bypass -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & $env:PSQL -X -f db-check.sql $env:DATABASE_URL 2>&1 | ForEach-Object { \"$_\" } | Tee-Object -FilePath db-check.log"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & '%~dp0db-check.ps1' 2>&1 | ForEach-Object { \"$_\" } | Tee-Object -FilePath db-check.log"
 pause
