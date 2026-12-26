@@ -41,6 +41,17 @@
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <!-- Лаба 11: PostgreSQL на Render. Драйвер JDBC і модуль Flyway для PostgreSQL
+             (з Flyway 10 підтримка кожної БД - окремий модуль); версії - з BOM Spring Boot -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
 
         <!-- @DataJpaTest: H2 у пам'яті + міграції Flyway + Spring Data -->
         <dependency>

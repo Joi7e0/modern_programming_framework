@@ -9,6 +9,7 @@
 `lab8-jpa` — лаба 8: JPA/Hibernate, Spring Data, Flyway, користувачі та їхні коментарі,
 `lab9-security` — лаба 9: Spring Security (вхід, реєстрація, ролі USER / ADMIN),
 `lab10-exceptions` — лаба 10: власні винятки, глобальний обробник помилок, AOP, Mockito-тести.
+`deploy` — комплексна лаба: розгортання на Render (Docker + PostgreSQL), Actuator, GitHub Actions.
 
 ## Лаба 6. Thymeleaf
 
@@ -93,6 +94,31 @@ H2 Console: http://localhost:8080/h2-console, JDBC URL `jdbc:h2:file:./data/libr
 видаляє відгуки, відкриває H2 Console. Без прав - 403, API без входу - 401.
 Тестові користувачі: `olena`, `andriy`, `iryna` (USER), `maksym` (ADMIN), пароль `password`.
 Перевірка API: `curl-check.bat` (сервер має бути запущений).
+
+## Комплексна лаба. Розгортання на Render
+
+| Що | Де |
+|---|---|
+| Код | GitHub, гілка `deploy` (Render деплоїть її після кожного push) |
+| Застосунок | Render Web Service, середовище Docker (`web/Dockerfile`, контекст `bookcatalog`) |
+| База | Render PostgreSQL; схема і тестові дані - міграції Flyway V1-V3 |
+| Підключення до БД | змінні середовища `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` |
+| Профіль | `prod` (`application-prod.yaml`), вмикається в Dockerfile |
+| Health-check | `GET /actuator/health` -> `{"status":"UP"}` (без входу) |
+| CI | `.github/workflows/ci.yml`: `mvn verify` (усі тести) + JAR `bookcatalog-web` як артефакт |
+
+Змінні середовища Web Service на Render:
+
+| Змінна | Значення |
+|---|---|
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://<host з Internal Database URL>:5432/<ім'я БД>` |
+| `SPRING_DATASOURCE_USERNAME` | користувач БД |
+| `SPRING_DATASOURCE_PASSWORD` | пароль БД |
+| `APP_BASE_URL` | публічна адреса, наприклад `https://bookcatalog-xxxx.onrender.com` |
+
+Локально все як раніше: без цих змінних застосунок бере H2-файл `web/data/library`.
+Пошта на безкоштовному Render вимкнена (там заблоковано SMTP-порти), листи працюють лише локально.
+Таблиці хмарної БД: `setup-psql.bat` (один раз), `db.local.bat` з External Database URL, потім `db-check.bat` -> `db-check.log`.
 
 ## Лаба 10. Винятки, AOP, тестування
 
