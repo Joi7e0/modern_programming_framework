@@ -1,0 +1,13 @@
+# PostgreSQL для проєкту, якщо немає локального сервера: docker compose up -d
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: traveler_web
+      POSTGRES_USER: traveler_web
+      POSTGRES_PASSWORD: traveler_web
+      POSTGRES_INITDB_ARGS: "--locale=C --locale-provider=icu --icu-locale=uk"
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+volumes:
+  pgdata:

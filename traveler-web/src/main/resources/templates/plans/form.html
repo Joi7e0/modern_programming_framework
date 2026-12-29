@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      th:with="heading=${planId == null} ? 'Новий план' : 'Редагування плану'">
+<head th:replace="~{fragments/layout :: head(${heading})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="narrow">
+    <h1 th:text="${heading}">Новий план</h1>
+    <p class="flash bad" role="alert" th:if="${conflict}">
+        <span th:text="${conflict}">Конфлікт</span>
+        <a th:href="@{/plans/{id}/edit(id=${planId})}">Відкрити актуальну версію</a>
+    </p>
+    <form class="stack" th:object="${form}" method="post" novalidate
+          th:action="${planId == null} ? @{/plans} : @{/plans/{id}(id=${planId})}">
+        <input type="hidden" th:field="*{version}">
+        <div th:replace="~{fragments/layout :: field('title', 'Назва', 'text', null)}"></div>
+        <div class="field">
+            <label for="description">Опис</label>
+            <textarea th:field="*{description}" rows="4"></textarea>
+            <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+        </div>
+        <div class="pair">
+            <div th:replace="~{fragments/layout :: field('startDate', 'Початок', 'date', null)}"></div>
+            <div th:replace="~{fragments/layout :: field('endDate', 'Кінець', 'date', null)}"></div>
+        </div>
+        <p class="error" th:if="${#fields.hasErrors('datesOrdered')}" th:errors="*{datesOrdered}"></p>
+        <div class="pair">
+            <div th:replace="~{fragments/layout :: field('budget', 'Бюджет', 'number', '0.01')}"></div>
+            <div class="field">
+                <label for="currency">Валюта</label>
+                <select th:field="*{currency}">
+                    <option th:each="c : ${currencies}" th:value="${c}" th:text="${c}">UAH</option>
+                    <option th:if="${form.currency != null and !#lists.contains(currencies, form.currency)}"
+                            th:value="${form.currency}" th:text="${form.currency}"></option>
+                </select>
+                <p class="error" th:if="${#fields.hasErrors('currency')}" th:errors="*{currency}"></p>
+            </div>
+        </div>
+        <label class="check"><input type="checkbox" th:field="*{publicPlan}"> Показувати в каталозі для всіх</label>
+        <div class="actions">
+            <button>Зберегти</button>
+            <a th:href="${planId == null} ? @{/my/plans} : @{/plans/{id}(id=${planId})}">Скасувати</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

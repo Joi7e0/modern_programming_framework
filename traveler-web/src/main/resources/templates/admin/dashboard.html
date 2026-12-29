@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Адміністрування')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <h1>Адміністрування</h1>
+    <nav class="tabs"><a th:href="@{/admin}" aria-current="page">Статистика</a><a th:href="@{/admin/users}">Користувачі</a><a th:href="@{/admin/plans}">Плани</a></nav>
+    <dl class="totals">
+        <div><dt>Користувачі</dt><dd th:text="${stats.users}">3</dd></div>
+        <div><dt>Заблоковані</dt><dd th:text="${stats.blockedUsers}">0</dd></div>
+        <div><dt>Плани</dt><dd th:text="${stats.plans}">5</dd></div>
+        <div><dt>У каталозі</dt><dd th:text="${stats.publicPlans}">4</dd></div>
+        <div><dt>Точки маршрутів</dt><dd th:text="${stats.locations}">10</dd></div>
+    </dl>
+    <h2>Середній бюджет плану</h2>
+    <table>
+        <thead><tr><th>Валюта</th><th class="num">Планів</th><th class="num">Середній бюджет</th></tr></thead>
+        <tbody><tr th:each="b : ${stats.budgets}">
+            <td th:text="${b.currency}">UAH</td><td class="num" th:text="${b.plans}">3</td>
+            <td class="num" th:text="${#numbers.formatDecimal(b.averageBudget, 1, 'WHITESPACE', 2, 'COMMA')}">7 833,33</td>
+        </tr></tbody>
+    </table>
+    <h2>Найпопулярніші місця в каталозі</h2>
+    <table>
+        <thead><tr><th>Місце</th><th class="num">У скількох планах</th></tr></thead>
+        <tbody><tr th:each="p : ${stats.popular}"><td th:text="${p.name}">Львів</td><td class="num" th:text="${p.plans}">2</td></tr></tbody>
+    </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# Планувальник подорожей. Підключення до БД можна змінити змінними DB_URL, DB_USER, DB_PASSWORD
+spring:
+  application:
+    name: traveler-web
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5434/traveler_web}
+    username: ${DB_USER:traveler_web}
+    password: ${DB_PASSWORD:traveler_web}
+    hikari:
+      # без БД користувач бачить сторінку 503 за 5 с, а не за 30
+      connection-timeout: 5000
+  # схему змінює лише Flyway, Hibernate тільки звіряє її з сутностями
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+  web:
+    locale: uk
+    locale-resolver: fixed
+
+server:
+  port: ${PORT:8080}
+  servlet:
+    session:
+      tracking-modes: cookie
+
+traveler:
+  # часовий пояс, у якому користувач вводить і бачить час прибуття та відбуття
+  zone: Europe/Kyiv
+  page-size: 6
+
+logging:
+  charset:
+    console: UTF-8
+    file: UTF-8
+  file:
+    name: logs/traveler-web.log
+  level:
+    root: WARN
+    ua.edu.traveler: INFO
+    org.flywaydb.core.internal.command: INFO
+    org.springframework.boot.tomcat: INFO
