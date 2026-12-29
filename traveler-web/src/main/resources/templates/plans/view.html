@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:with="plan=${details.plan}, route=${details.route}">
+<head th:replace="~{fragments/layout :: head(${plan.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <p th:replace="~{fragments/layout :: flash}"></p>
+    <div class="title-row">
+        <h1 th:text="${plan.title}">Вихідні у Львові</h1>
+        <div class="actions" th:if="${details.editable}">
+            <a class="button" th:href="@{/plans/{id}/edit(id=${plan.id})}">Редагувати</a>
+            <form th:action="@{/plans/{id}/delete(id=${plan.id})}" method="post"
+                  onsubmit="return confirm('Видалити план разом із маршрутом? Відновити його не вдасться.')">
+                <button class="danger">Видалити</button>
+            </form>
+        </div>
+    </div>
+    <p class="meta">
+        <span th:replace="~{fragments/layout :: dates(${plan})}"></span>
+        <span th:text="'автор: ' + ${plan.owner.username}">автор: olena</span>
+        <span th:text="${plan.publicPlan} ? 'у каталозі' : 'приватний'">у каталозі</span>
+    </p>
+    <p class="description" th:if="${plan.description}" th:text="${plan.description}">Опис</p>
+
+    <dl class="totals">
+        <div><dt>Відстань по прямій</dt><dd th:text="${#numbers.formatDecimal(route.distanceKm, 1, 'WHITESPACE', 1, 'COMMA')} + ' км'">1,5 км</dd></div>
+        <div><dt>Бюджет</dt><dd th:text="${plan.budget == null} ? 'не задано' : ${#numbers.formatDecimal(plan.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' ' + ${plan.currency}">9 000 UAH</dd></div>
+        <div><dt>Розподілено на точки</dt><dd th:text="${#numbers.formatDecimal(route.spent, 1, 'WHITESPACE', 2, 'COMMA')} + ' ' + ${plan.currency}">2 700 UAH</dd></div>
+        <div th:if="${route.remaining != null}"><dt>Залишок</dt>
+            <dd th:classappend="${route.remaining.signum() < 0} ? 'over'"
+                th:text="${#numbers.formatDecimal(route.remaining, 1, 'WHITESPACE', 2, 'COMMA')} + ' ' + ${plan.currency}">6 300 UAH</dd></div>
+    </dl>
+
+    <section class="warnings" th:if="${!route.warnings.empty}" aria-label="Зауваження до плану">
+        <h2>Зверніть увагу</h2>
+        <ul><li th:each="w : ${route.warnings}" th:text="${w}">Витрати перевищують бюджет</li></ul>
+    </section>
+
+    <div class="title-row">
+        <h2>Маршрут</h2>
+        <a th:if="${details.editable}" class="button" th:href="@{/plans/{id}/locations/new(id=${plan.id})}">Додати точку</a>
+    </div>
+    <p th:if="${route.stops.empty}">У маршруті ще немає точок.</p>
+    <ol class="route">
+        <li th:each="stop, it : ${route.stops}" th:with="l=${stop.location}">
+            <p class="leg" th:if="${stop.legKm != null}" th:text="${#numbers.formatDecimal(stop.legKm, 1, 'WHITESPACE', 1, 'COMMA')} + ' км'">0,5 км</p>
+            <h3 th:text="${l.name}">Площа Ринок</h3>
+            <p class="meta">
+                <span th:if="${stop.arrival != null}" th:text="'прибуття ' + ${#temporals.format(stop.arrival, 'dd.MM.yyyy HH:mm')}">прибуття</span>
+                <span th:if="${stop.departure != null}" th:text="'відбуття ' + ${#temporals.format(stop.departure, 'dd.MM.yyyy HH:mm')}">відбуття</span>
+                <span th:if="${l.budget != null}" th:text="${#numbers.formatDecimal(l.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' ' + ${plan.currency}">1 500 UAH</span>
+            </p>
+            <p th:if="${l.address != null or l.hasCoordinates()}">
+                <span th:if="${l.address}" th:text="${l.address}">Адреса</span>
+                <a th:if="${l.hasCoordinates()}" target="_blank" rel="noopener noreferrer"
+                   th:href="@{https://www.openstreetmap.org/(mlat=${l.latitude},mlon=${l.longitude},zoom=15)}">на карті</a>
+            </p>
+            <p th:if="${l.notes}" th:text="${l.notes}">Нотатки</p>
+            <div class="actions small" th:if="${details.editable}">
+                <form th:unless="${it.first}" th:action="@{/plans/{p}/locations/{l}/move(p=${plan.id}, l=${l.id})}" method="post">
+                    <input type="hidden" name="direction" value="UP"><button class="link">Раніше</button></form>
+                <form th:unless="${it.last}" th:action="@{/plans/{p}/locations/{l}/move(p=${plan.id}, l=${l.id})}" method="post">
+                    <input type="hidden" name="direction" value="DOWN"><button class="link">Пізніше</button></form>
+                <a th:href="@{/plans/{p}/locations/{l}/edit(p=${plan.id}, l=${l.id})}">Змінити</a>
+                <form th:action="@{/plans/{p}/locations/{l}/delete(p=${plan.id}, l=${l.id})}" method="post"
+                      onsubmit="return confirm('Видалити цю точку маршруту?')"><button class="link danger">Видалити</button></form>
+            </div>
+        </li>
+    </ol>
+
+    <section class="copy">
+        <h2>Скопіювати до своїх планів</h2>
+        <form sec:authorize="isAuthenticated()" class="inline" th:action="@{/plans/{id}/copy(id=${plan.id})}" method="post">
+            <div class="field">
+                <label for="startDate">Нова дата початку (необов'язково)</label>
+                <input type="date" id="startDate" name="startDate">
+            </div>
+            <button>Скопіювати</button>
+        </form>
+        <p sec:authorize="isAuthenticated()" class="hint">Усі дати маршруту зсунуться разом із датою початку.</p>
+        <p sec:authorize="isAnonymous()"><a th:href="@{/login}">Увійдіть</a>, щоб узяти цей маршрут за основу власного плану.</p>
+    </section>
+</main>
+</body>
+</html>

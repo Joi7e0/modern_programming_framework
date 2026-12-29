@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Реєстрація')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="narrow">
+    <h1>Реєстрація</h1>
+    <form class="stack" th:action="@{/register}" th:object="${form}" method="post" novalidate>
+        <div th:replace="~{fragments/layout :: field('username', 'Логін', 'text', null)}"></div>
+        <div th:replace="~{fragments/layout :: field('password', 'Пароль (від 8 символів)', 'password', null)}"></div>
+        <p class="error" th:if="${#fields.hasErrors('passwordFits')}" th:errors="*{passwordFits}"></p>
+        <div th:replace="~{fragments/layout :: field('confirmation', 'Повторіть пароль', 'password', null)}"></div>
+        <p class="error" th:if="${#fields.hasErrors('passwordConfirmed')}" th:errors="*{passwordConfirmed}"></p>
+        <div class="actions"><button>Зареєструватися</button><a th:href="@{/login}">Уже маю акаунт</a></div>
+    </form>
+</main>
+</body>
+</html>

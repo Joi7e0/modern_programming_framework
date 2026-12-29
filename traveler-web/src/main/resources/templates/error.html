@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Помилка')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="narrow">
+    <h1 th:text="'Помилка ' + ${status}">Помилка 404</h1>
+    <!-- message від PageExceptionHandler; для решти помилок - текст за кодом -->
+    <p th:text="${message != null and !#strings.isEmpty(message)} ? ${message}
+              : (${status == 403} ? 'У вас немає прав на цю дію'
+              : (${status == 404} ? 'Сторінку не знайдено' : 'Не вдалося виконати запит. Спробуйте ще раз.'))">Сторінку не знайдено</p>
+    <p><a th:href="@{/plans}">До каталогу</a></p>
+</main>
+</body>
+</html>

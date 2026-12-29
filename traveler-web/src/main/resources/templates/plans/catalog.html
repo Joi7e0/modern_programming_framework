@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Каталог подорожей')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <p th:replace="~{fragments/layout :: flash}"></p>
+    <h1>Каталог подорожей</h1>
+
+    <form class="search" th:action="@{/plans}" th:object="${search}" method="get" role="search">
+        <div class="field wide">
+            <label for="text">Назва, опис або місце</label>
+            <input type="search" th:field="*{text}" placeholder="наприклад, Львів">
+            <p class="error" th:if="${#fields.hasErrors('text')}" th:errors="*{text}"></p>
+        </div>
+        <div th:replace="~{fragments/layout :: field('from', 'Подорож від', 'date', null)}"></div>
+        <div th:replace="~{fragments/layout :: field('to', 'до', 'date', null)}"></div>
+        <div th:replace="~{fragments/layout :: field('maxBudget', 'Бюджет до', 'number', '0.01')}"></div>
+        <div class="field">
+            <label for="currency">Валюта</label>
+            <select th:field="*{currency}">
+                <option value="">будь-яка</option>
+                <option th:each="c : ${currencies}" th:value="${c}" th:text="${c}">UAH</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="order">Спочатку</label>
+            <select th:field="*{order}">
+                <option value="NEWEST">недавно змінені</option>
+                <option value="START_DATE">найближчі за датою</option>
+                <option value="TITLE">за назвою</option>
+            </select>
+        </div>
+        <div class="actions">
+            <button>Знайти</button>
+            <a th:href="@{/plans}">Скинути</a>
+        </div>
+        <p class="error wide" th:if="${#fields.hasErrors('budgetComparable')}" th:errors="*{budgetComparable}"></p>
+        <p class="error wide" th:if="${#fields.hasErrors('periodOrdered')}" th:errors="*{periodOrdered}"></p>
+    </form>
+
+    <p class="count" th:unless="${#fields.hasErrors('search.*')}" th:text="'Знайдено планів: ' + ${plans.totalElements}">Знайдено планів: 4</p>
+    <ul class="plans">
+        <th:block th:each="plan : ${plans.content}"><li th:replace="~{fragments/layout :: planCard(${plan}, false)}"></li></th:block>
+    </ul>
+    <p th:if="${plans.empty and !#fields.hasErrors('search.*')}">За цими умовами нічого не знайдено. Спробуйте прибрати частину фільтрів.</p>
+
+    <nav class="pager" th:if="${plans.totalPages > 1}" aria-label="Сторінки"
+         th:with="q=${search}">
+        <a th:if="${plans.hasPrevious()}" rel="prev"
+           th:href="@{/plans(page=${plans.number - 1}, text=${q.text}, from=${q.from}, to=${q.to}, maxBudget=${q.maxBudget}, currency=${q.currency}, order=${q.order})}">Попередня</a>
+        <span th:text="${plans.number + 1} + ' з ' + ${plans.totalPages}">1 з 2</span>
+        <a th:if="${plans.hasNext()}" rel="next"
+           th:href="@{/plans(page=${plans.number + 1}, text=${q.text}, from=${q.from}, to=${q.to}, maxBudget=${q.maxBudget}, currency=${q.currency}, order=${q.order})}">Наступна</a>
+    </nav>
+</main>
+</body>
+</html>

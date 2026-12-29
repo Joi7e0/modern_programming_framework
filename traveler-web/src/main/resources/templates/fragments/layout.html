@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Маршрутник'">Маршрутник</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:fragment="header" class="site-header">
+    <a class="brand" th:href="@{/plans}">Маршрутник</a>
+    <nav>
+        <a th:href="@{/plans}">Каталог</a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/my/plans}">Мої плани</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Адміністрування</a>
+    </nav>
+    <div class="account" sec:authorize="isAuthenticated()">
+        <span sec:authentication="name">користувач</span>
+        <form th:action="@{/logout}" method="post"><button class="link">Вийти</button></form>
+    </div>
+    <div class="account" sec:authorize="isAnonymous()">
+        <a th:href="@{/login}">Увійти</a>
+        <a th:href="@{/register}">Реєстрація</a>
+    </div>
+</header>
+
+<p th:fragment="flash" class="flash" role="status" th:if="${message}" th:text="${message}">Готово</p>
+
+<!-- поле форми: підпис, input і помилка -->
+<div th:fragment="field(name, label, type, step)" class="field">
+    <label th:for="${name}" th:text="${label}">Поле</label>
+    <input th:type="${type}" th:field="*{__${name}__}" th:step="${step}"
+           th:aria-invalid="${#fields.hasErrors('__${name}__')}">
+    <p class="error" th:if="${#fields.hasErrors('__${name}__')}" th:errors="*{__${name}__}">Помилка</p>
+</div>
+
+<!-- картка плану в каталозі та в «Моїх планах» -->
+<li th:fragment="planCard(plan, own)" class="plan">
+    <h2><a th:href="@{/plans/{id}(id=${plan.id})}" th:text="${plan.title}">Назва</a></h2>
+    <p class="meta">
+        <span th:replace="~{fragments/layout :: dates(${plan})}"></span>
+        <span th:text="'точок: ' + ${plan.locationCount}">точок: 3</span>
+        <span th:if="${plan.budget != null}" th:text="${#numbers.formatDecimal(plan.budget, 1, 'WHITESPACE', 2, 'COMMA')} + ' ' + ${plan.currency}">9 000,00 UAH</span>
+    </p>
+    <p th:if="${plan.description}" th:text="${#strings.abbreviate(plan.description, 140)}">Опис</p>
+    <p class="meta" th:if="${!own}" th:text="'автор: ' + ${plan.owner.username}">автор: olena</p>
+    <p class="meta" th:if="${own}" th:text="${plan.publicPlan} ? 'у каталозі' : 'бачите лише ви'">у каталозі</p>
+</li>
+
+<span th:fragment="dates(plan)"
+      th:text="${plan.startDate == null and plan.endDate == null} ? 'дати не вибрано'
+             : (${plan.startDate == null} ? '…' : ${#temporals.format(plan.startDate, 'dd.MM.yyyy')})
+               + ' – ' + (${plan.endDate == null} ? '…' : ${#temporals.format(plan.endDate, 'dd.MM.yyyy')})">16.04.2027 – 18.04.2027</span>
+</body>
+</html>
