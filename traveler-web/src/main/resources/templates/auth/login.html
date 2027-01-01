@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Вхід')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="narrow">
+    <h1>Вхід</h1>
+    <p class="flash bad" role="alert" th:if="${param.error}">Неправильний логін або пароль</p>
+    <p class="flash bad" role="alert" th:if="${param.locked}">Забагато невдалих спроб. Спробуйте за 5 хвилин.</p>
+    <p class="flash bad" role="alert" th:if="${param.unavailable}">База даних тимчасово недоступна. Спробуйте пізніше.</p>
+    <p class="flash bad" role="alert" th:if="${param.blocked}">Акаунт заблоковано адміністратором</p>
+    <p class="flash bad" role="alert" th:if="${param.expired}">Сеанс завершено, бо адміністратор змінив ваш акаунт. Увійдіть ще раз.</p>
+    <p class="flash" th:if="${param.logout}">Ви вийшли</p>
+    <p class="flash" th:if="${param.registered}">Акаунт створено, тепер увійдіть</p>
+    <form class="stack" th:action="@{/login}" method="post">
+        <div class="field"><label for="username">Логін</label>
+            <input id="username" name="username" autocomplete="username" autofocus required></div>
+        <div class="field"><label for="password">Пароль</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required></div>
+        <div class="actions"><button>Увійти</button><a th:href="@{/register}">Створити акаунт</a></div>
+    </form>
+</main>
+</body>
+</html>

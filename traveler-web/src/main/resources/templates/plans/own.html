@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Мої плани')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <p th:replace="~{fragments/layout :: flash}"></p>
+    <div class="title-row">
+        <h1>Мої плани</h1>
+        <a class="button" th:href="@{/plans/new}">Новий план</a>
+    </div>
+    <ul class="plans">
+        <th:block th:each="plan : ${plans.content}"><li th:replace="~{fragments/layout :: planCard(${plan}, true)}"></li></th:block>
+    </ul>
+    <p th:if="${plans.empty}">Планів ще немає. Створіть новий або скопіюйте готовий із <a th:href="@{/plans}">каталогу</a>.</p>
+    <nav class="pager" th:if="${plans.totalPages > 1}" aria-label="Сторінки">
+        <a th:if="${plans.hasPrevious()}" rel="prev" th:href="@{/my/plans(page=${plans.number - 1})}">Попередня</a>
+        <span th:text="${plans.number + 1} + ' з ' + ${plans.totalPages}">1 з 2</span>
+        <a th:if="${plans.hasNext()}" rel="next" th:href="@{/my/plans(page=${plans.number + 1})}">Наступна</a>
+    </nav>
+</main>
+</body>
+</html>

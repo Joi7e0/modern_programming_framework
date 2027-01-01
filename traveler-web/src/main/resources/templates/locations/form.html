@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org"
+      th:with="heading=${locationId == null} ? 'Нова точка маршруту' : 'Редагування точки'">
+<head th:replace="~{fragments/layout :: head(${heading})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="narrow">
+    <h1 th:text="${heading}">Нова точка маршруту</h1>
+    <p class="flash bad" role="alert" th:if="${conflict}">
+        <span th:text="${conflict}">Конфлікт</span>
+        <a th:href="@{/plans/{p}/locations/{l}/edit(p=${planId}, l=${locationId})}">Відкрити актуальну версію</a>
+    </p>
+    <form class="stack" th:object="${form}" method="post" novalidate
+          th:action="${locationId == null} ? @{/plans/{p}/locations(p=${planId})} : @{/plans/{p}/locations/{l}(p=${planId}, l=${locationId})}">
+        <input type="hidden" th:field="*{version}">
+        <div th:replace="~{fragments/layout :: field('name', 'Назва', 'text', null)}"></div>
+        <div th:replace="~{fragments/layout :: field('address', 'Адреса', 'text', null)}"></div>
+        <div class="pair">
+            <div th:replace="~{fragments/layout :: field('latitude', 'Широта', 'number', '0.000001')}"></div>
+            <div th:replace="~{fragments/layout :: field('longitude', 'Довгота', 'number', '0.000001')}"></div>
+        </div>
+        <p class="error" th:if="${#fields.hasErrors('coordinatesComplete')}" th:errors="*{coordinatesComplete}"></p>
+        <div class="pair">
+            <div th:replace="~{fragments/layout :: field('arrival', 'Прибуття', 'datetime-local', null)}"></div>
+            <div th:replace="~{fragments/layout :: field('departure', 'Відбуття', 'datetime-local', null)}"></div>
+        </div>
+        <p class="error" th:if="${#fields.hasErrors('timesOrdered')}" th:errors="*{timesOrdered}"></p>
+        <div th:replace="~{fragments/layout :: field('budget', 'Бюджет точки', 'number', '0.01')}"></div>
+        <div class="field">
+            <label for="notes">Нотатки</label>
+            <textarea th:field="*{notes}" rows="3"></textarea>
+            <p class="error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></p>
+        </div>
+        <div class="actions">
+            <button>Зберегти</button>
+            <a th:href="@{/plans/{p}(p=${planId})}">Скасувати</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

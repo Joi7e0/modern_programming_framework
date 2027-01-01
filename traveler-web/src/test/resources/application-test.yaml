@@ -1,0 +1,7 @@
+# тести працюють зі справжнім PostgreSQL, але в окремій базі
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://127.0.0.1:5434/traveler_web_test}
+logging:
+  file:
+    name: target/test.log

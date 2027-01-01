@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="uk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Модерація планів')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main>
+    <p th:replace="~{fragments/layout :: flash}"></p>
+    <h1>Модерація планів</h1>
+    <nav class="tabs"><a th:href="@{/admin}">Статистика</a><a th:href="@{/admin/users}">Користувачі</a><a th:href="@{/admin/plans}" aria-current="page">Плани</a></nav>
+    <table>
+        <thead><tr><th>План</th><th>Автор</th><th>Доступ</th><th class="num">Точок</th><th>Дії</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${plans.content}">
+            <td><a th:href="@{/plans/{id}(id=${p.id})}" th:text="${p.title}">Назва</a></td>
+            <td th:text="${p.owner.username}">olena</td>
+            <td th:text="${p.publicPlan} ? 'у каталозі' : (${p.hiddenByAdmin} ? 'приховано' : 'приватний')">у каталозі</td>
+            <td class="num" th:text="${p.locationCount}">3</td>
+            <td><div class="actions small">
+                <form th:if="${p.publicPlan}" th:action="@{/admin/plans/{id}/hide(id=${p.id})}" method="post"><button class="link">Приховати</button></form>
+                <form th:if="${p.hiddenByAdmin}" th:action="@{/admin/plans/{id}/allow(id=${p.id})}" method="post"><button class="link">Дозволити публікацію</button></form>
+                <form th:action="@{/admin/plans/{id}/delete(id=${p.id})}" method="post"
+                      onsubmit="return confirm('Видалити план разом із маршрутом? Відновити його не вдасться.')"><button class="link danger">Видалити</button></form>
+            </div></td>
+        </tr>
+        </tbody>
+    </table>
+    <nav class="pager" th:if="${plans.totalPages > 1}" aria-label="Сторінки">
+        <a th:if="${plans.hasPrevious()}" rel="prev" th:href="@{/admin/plans(page=${plans.number - 1})}">Попередня</a>
+        <span th:text="${plans.number + 1} + ' з ' + ${plans.totalPages}">1 з 2</span>
+        <a th:if="${plans.hasNext()}" rel="next" th:href="@{/admin/plans(page=${plans.number + 1})}">Наступна</a>
+    </nav>
+</main>
+</body>
+</html>

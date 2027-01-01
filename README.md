@@ -20,6 +20,7 @@
 | 9 | Spring Security: вхід, реєстрація, ролі USER / ADMIN, захист API (гілка `lab9-security`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_9.pdf) |
 | 10 | Обробка винятків, AOP, тести з Mockito: видалення коментаря (гілка `lab10-exceptions`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_10.pdf) |
 | 11 | Комплексна: Docker, PostgreSQL і Web Service на Render, Actuator, GitHub Actions (гілка `deploy`) | [bookcatalog](bookcatalog/) | [PDF](Zvit_Katalog/lab_11.pdf) |
+| Курсач | «Маршрутник»: вебзастосунок для планування подорожей. Spring Boot, Spring MVC, Thymeleaf, Spring Security (ролі USER / ADMIN), PostgreSQL, Flyway | [traveler-web](traveler-web/) | [PDF](Zvit_Katalog/kursova.pdf) |
 
 Опис, ендпоїнти і деталі кожного завдання — у README його каталогу.
 
@@ -44,5 +45,6 @@ JDK 21 · Maven 3.9 · Jetty 11 · H2 2.3/2.4 · Jackson 2.18 · SLF4J + Logback
 | 9 | як лаба 6 (гілка `lab9-security`); вхід `maksym` / `password` (ADMIN) | `test.bat`, `run.bat`, `curl-check.bat` | http://localhost:8080/login |
 | 10 | як лаба 6 (гілка `lab10-exceptions`); `POST /comments/delete` | `test.bat`, `run.bat`, `curl-check.bat` | http://localhost:8080/login |
 | 11 | як лаба 6 (гілка `deploy`); у хмарі - Render | `test.bat`, `run.bat`, `db-check.bat` | публічний URL Render, `/actuator/health` |
+| Курсач | `cd traveler-web` → `mvn spring-boot:run` (потрібен PostgreSQL, див. [README](traveler-web/README.md)) | `run.bat`, `test.bat` | http://localhost:8080/plans |
 
-Команди лаби 2 — для гілки `main`. Лаби 1, 2, 5-10 використовують порт 8080, тож одночасно працює лише одна з них.
+Команди лаби 2 — для гілки `main`. Лаби 1, 2, 5-11 і курсач використовують порт 8080, тож одночасно працює лише одна з них.
