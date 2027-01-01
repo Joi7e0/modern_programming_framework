@@ -2,6 +2,8 @@ package ua.edu.traveler.web;
 
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import ua.edu.traveler.config.TravelerProperties;
 import ua.edu.traveler.service.LocationService;
 import ua.edu.traveler.service.LocationService.Direction;
 import ua.edu.traveler.service.PlanService;
@@ -29,10 +32,12 @@ class LocationsController {
 
     private final LocationService locations;
     private final PlanService plans;
+    private final ZoneId zone;
 
-    LocationsController(LocationService locations, PlanService plans) {
+    LocationsController(LocationService locations, PlanService plans, TravelerProperties properties) {
         this.locations = locations;
         this.plans = plans;
+        this.zone = properties.zone();
     }
 
     @ModelAttribute("viewer")
@@ -50,6 +55,7 @@ class LocationsController {
     @PostMapping
     String create(@PathVariable UUID planId, @Valid @ModelAttribute("form") LocationForm form, BindingResult errors,
                   @ModelAttribute(name = "viewer", binding = false) Viewer viewer, RedirectAttributes redirect) {
+        rejectSkippedHour(form, errors);
         if (errors.hasErrors()) {
             return "locations/form";
         }
@@ -71,6 +77,7 @@ class LocationsController {
                   @Valid @ModelAttribute("form") LocationForm form, BindingResult errors,
                   @ModelAttribute(name = "viewer", binding = false) Viewer viewer, Model model, HttpServletResponse response,
                   RedirectAttributes redirect) {
+        rejectSkippedHour(form, errors);
         if (!errors.hasErrors()) {
             try {
                 locations.update(planId, id, form.getVersion(), form.toData(), viewer);
@@ -98,5 +105,17 @@ class LocationsController {
         locations.delete(planId, id, viewer);
         redirect.addFlashAttribute("message", "Точку видалено");
         return "redirect:/plans/" + planId;
+    }
+
+    /** Навесні годинник переводять уперед, тому однієї години цього дня не існує. */
+    private void rejectSkippedHour(LocationForm form, BindingResult errors) {
+        rejectSkippedHour("arrival", form.getArrival(), errors);
+        rejectSkippedHour("departure", form.getDeparture(), errors);
+    }
+
+    private void rejectSkippedHour(String field, LocalDateTime time, BindingResult errors) {
+        if (time != null && zone.getRules().getValidOffsets(time).isEmpty()) {
+            errors.rejectValue(field, "skipped", "Такого часу немає: годинник переводять на літній час");
+        }
     }
 }

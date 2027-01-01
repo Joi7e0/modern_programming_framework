@@ -1,6 +1,7 @@
 package ua.edu.traveler.web.form;
 
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -15,7 +16,7 @@ public class RegisterForm {
     @Pattern(regexp = "[A-Za-z0-9_]{3,30}", message = "3-30 символів: латинські літери, цифри, _")
     private String username;
 
-    @NotNull(message = "Вкажіть пароль")
+    @NotBlank(message = "Вкажіть пароль")
     @Size(min = 8, message = "Пароль - щонайменше 8 символів")
     private String password;
 

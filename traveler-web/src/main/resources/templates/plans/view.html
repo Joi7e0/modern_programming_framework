@@ -19,7 +19,7 @@
     <p class="meta">
         <span th:replace="~{fragments/layout :: dates(${plan})}"></span>
         <span th:text="'автор: ' + ${plan.owner.username}">автор: olena</span>
-        <span th:text="${plan.publicPlan} ? 'у каталозі' : 'приватний'">у каталозі</span>
+        <span th:text="${plan.publicPlan} ? 'у каталозі' : (${plan.hiddenByAdmin} ? 'приховано адміністратором' : 'приватний')">у каталозі</span>
     </p>
     <p class="description" th:if="${plan.description}" th:text="${plan.description}">Опис</p>
 

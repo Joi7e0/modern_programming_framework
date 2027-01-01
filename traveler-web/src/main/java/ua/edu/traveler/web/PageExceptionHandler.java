@@ -1,8 +1,11 @@
 package ua.edu.traveler.web;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -26,8 +29,9 @@ class PageExceptionHandler {
     }
 
     @ExceptionHandler(ForbiddenOperationException.class)
-    ModelAndView forbidden(ForbiddenOperationException e) {
-        log.warn("Відмовлено в доступі: {}", e.getMessage());
+    ModelAndView forbidden(ForbiddenOperationException e, HttpServletRequest request) {
+        log.warn("Відмовлено в доступі: {} {}, користувач {}",
+                request.getMethod(), request.getRequestURI(), request.getRemoteUser());
         return page(HttpStatus.FORBIDDEN, e.getMessage());
     }
 
@@ -41,9 +45,22 @@ class PageExceptionHandler {
         return page(HttpStatus.BAD_REQUEST, "Неправильна адреса або параметр запиту");
     }
 
-    @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
-    ModelAndView database(Exception e) {
-        log.error("Помилка бази даних", e);
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ModelAndView concurrentChange(OptimisticLockingFailureException e) {
+        log.warn("Одночасна зміна: {}", e.getMessage());
+        return page(HttpStatus.CONFLICT, "Ці дані щойно змінив хтось інший. Відкрийте сторінку ще раз.");
+    }
+
+    /** Решта помилок даних - це помилка застосунку, а не збій бази. */
+    @ExceptionHandler(DataAccessException.class)
+    ModelAndView dataError(DataAccessException e) {
+        log.error("Помилка роботи з даними", e);
+        return page(HttpStatus.INTERNAL_SERVER_ERROR, "Не вдалося виконати запит. Зміни не збережено.");
+    }
+
+    @ExceptionHandler({DataAccessResourceFailureException.class, CannotCreateTransactionException.class})
+    ModelAndView databaseUnavailable(Exception e) {
+        log.error("База даних недоступна", e);
         return page(HttpStatus.SERVICE_UNAVAILABLE, "База даних тимчасово недоступна. Спробуйте пізніше.");
     }
 

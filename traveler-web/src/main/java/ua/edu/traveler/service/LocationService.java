@@ -16,7 +16,7 @@ import ua.edu.traveler.repository.LocationRepository;
 import ua.edu.traveler.service.error.ConcurrentEditException;
 import ua.edu.traveler.service.error.NotFoundException;
 
-/** Точки маршруту. Додавання, видалення і зміна порядку блокують план, тож номери точок не дублюються. */
+/** Точки маршруту. Усі зміни точок блокують план, тож номери точок не дублюються. */
 @Service
 @Transactional
 public class LocationService {
@@ -58,7 +58,8 @@ public class LocationService {
     }
 
     public void update(UUID planId, UUID id, int expectedVersion, LocationData data, Viewer viewer) {
-        access.forEdit(planId, viewer);
+        // блокування плану: інакше разом із полями записався б старий номер точки, яку саме переміщують
+        access.forRouteChange(planId, viewer);
         Location location = find(planId, id);
         if (location.getVersion() != expectedVersion) {
             log.warn("Конфлікт версій точки {}: у формі {}, у БД {}", id, expectedVersion, location.getVersion());

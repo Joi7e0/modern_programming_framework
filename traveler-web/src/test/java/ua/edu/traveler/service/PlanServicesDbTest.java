@@ -18,9 +18,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import ua.edu.traveler.domain.Location;
 import ua.edu.traveler.domain.TravelPlan;
 import ua.edu.traveler.repository.AppUserRepository;
 import ua.edu.traveler.repository.TravelPlanRepository;
+import ua.edu.traveler.service.error.BusinessRuleException;
 import ua.edu.traveler.service.error.ConcurrentEditException;
 import ua.edu.traveler.service.error.ForbiddenOperationException;
 import ua.edu.traveler.service.error.NotFoundException;
@@ -145,6 +147,74 @@ class PlanServicesDbTest {
         // 10:00 лишається 10:00, хоча між датами перехід на літній час
         assertThat(details.route().stops().getFirst().arrival()).isEqualTo(LocalDateTime.of(2027, 8, 11, 10, 0));
         assertThatThrownBy(() -> plans.details(copy, olena)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void editingPointWhileItIsMovedLosesNothing() throws Exception {
+        UUID id = create("Правка і переміщення", false);
+        List.of("A", "B", "C").forEach(name -> locations.add(id, point(name), olena));
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            for (int i = 0; i < 40; i++) {
+                String name = "A" + i;
+                Location first = plans.details(id, olena).route().stops().getFirst().location();
+                Future<?> edit = pool.submit(() -> locations.update(id, first.getId(), first.getVersion(), point(name), olena));
+                Future<?> move = pool.submit(() -> locations.move(id, first.getId(), LocationService.Direction.DOWN, olena));
+                edit.get();
+                move.get();
+
+                Location second = plans.details(id, olena).route().stops().get(1).location();
+                assertThat(second.getId()).isEqualTo(first.getId());
+                assertThat(second.getName()).isEqualTo(name);
+            }
+        }
+    }
+
+    @Test
+    void authorCannotPublishPlanHiddenByAdmin() {
+        UUID id = create("Недоречний", true);
+        Viewer admin = new Viewer(other.id(), true);
+        assertThatThrownBy(() -> plans.hideFromCatalog(id, olena)).isInstanceOf(ForbiddenOperationException.class);
+        plans.hideFromCatalog(id, admin);
+
+        assertThatThrownBy(() -> plans.update(id, version(id), data("Недоречний", true), olena))
+                .isInstanceOf(BusinessRuleException.class);
+        plans.update(id, version(id), data("Нова назва", false), olena);
+
+        UUID copy = plans.copy(id, null, olena);
+        created.add(copy);
+        assertThatThrownBy(() -> plans.update(copy, version(copy), data("Копія", true), olena))
+                .isInstanceOf(BusinessRuleException.class);
+
+        plans.allowPublishing(id, admin);
+        plans.update(id, version(id), data("Виправлений", true), olena);
+        assertThat(titles(filter("Виправлений", null, null))).containsExactly("Виправлений");
+    }
+
+    @Test
+    void copyOfPlanWithContradictoryDatesIsSaved() {
+        PlanData noStart = new PlanData("Без початку", null, null, LocalDate.of(2027, 5, 10), null, "UAH", true);
+        UUID source = plans.create(noStart, olena);
+        created.add(source);
+        LocalDateTime arrival = LocalDateTime.of(2027, 5, 20, 3, 50);
+        locations.add(source, new LocationData("Точка", null, null, null, arrival, arrival.plusMinutes(20), null, null), olena);
+
+        // 28.03.2027 о 03:00 годинник переводять на 04:00
+        UUID copy = plans.copy(source, LocalDate.of(2027, 3, 28), other);
+        created.add(copy);
+
+        PlanService.PlanDetails details = plans.details(copy, other);
+        assertThat(details.plan().getStartDate()).isEqualTo(LocalDate.of(2027, 3, 28));
+        assertThat(details.plan().getEndDate()).isNull();
+        assertThat(details.route().stops().getFirst().departure()).isEqualTo(LocalDateTime.of(2027, 3, 28, 4, 50));
+    }
+
+    @Test
+    void hugePageNumberGivesEmptyPage() {
+        assertThat(plans.searchPublic(filter(null, null, null), Integer.MAX_VALUE).getContent()).isEmpty();
+    }
+
+    private int version(UUID planId) {
+        return plans.forEdit(planId, olena).getVersion();
     }
 
     private UUID create(String title, boolean isPublic) {

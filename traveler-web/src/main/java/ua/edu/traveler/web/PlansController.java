@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ua.edu.traveler.service.PlanService;
 import ua.edu.traveler.service.Viewer;
+import ua.edu.traveler.service.error.BusinessRuleException;
 import ua.edu.traveler.service.error.ConcurrentEditException;
 import ua.edu.traveler.web.form.PlanForm;
 import ua.edu.traveler.web.form.SearchForm;
@@ -98,6 +99,8 @@ class PlansController {
             } catch (ConcurrentEditException e) {
                 response.setStatus(HttpStatus.CONFLICT.value());
                 model.addAttribute("conflict", e.getMessage());
+            } catch (BusinessRuleException e) {
+                errors.rejectValue("publicPlan", "hidden", e.getMessage());
             }
         }
         model.addAttribute("planId", id);

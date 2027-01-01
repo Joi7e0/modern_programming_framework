@@ -12,6 +12,7 @@ import ua.edu.traveler.domain.AppUser;
 import ua.edu.traveler.domain.Role;
 import ua.edu.traveler.repository.AppUserRepository;
 import ua.edu.traveler.service.error.BusinessRuleException;
+import ua.edu.traveler.service.error.ForbiddenOperationException;
 import ua.edu.traveler.service.error.NotFoundException;
 
 @Service
@@ -59,10 +60,14 @@ public class UserService {
         log.info("Роль користувача {} змінено на {} адміністратором {}", user.getUsername(), role, admin.id());
     }
 
-    // себе змінювати не можна, тому в системі завжди лишається хоча б один активний адміністратор
+    // Себе змінювати не можна, а права того, хто діє, перевіряються під блокуванням. Тому навіть коли двоє
+    // адміністраторів одночасно змінюють один одного, хоча б один активний лишається.
     private AppUser findOther(UUID id, Viewer admin) {
         if (admin.owns(id)) {
             throw new BusinessRuleException("Не можна змінити роль або заблокувати власний акаунт");
+        }
+        if (users.lockActiveAdmins().stream().noneMatch(u -> admin.owns(u.getId()))) {
+            throw new ForbiddenOperationException("Ви вже не адміністратор");
         }
         return users.findById(id).orElseThrow(() -> new NotFoundException("Користувача не знайдено"));
     }
