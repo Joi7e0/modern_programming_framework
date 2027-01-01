@@ -84,6 +84,13 @@ class AdminController {
         return "redirect:/admin/plans";
     }
 
+    @PostMapping("/plans/{id}/allow")
+    String allow(@PathVariable UUID id, @ModelAttribute(name = "viewer", binding = false) Viewer viewer, RedirectAttributes redirect) {
+        plans.allowPublishing(id, viewer);
+        redirect.addFlashAttribute("message", "Автор знову може опублікувати план");
+        return "redirect:/admin/plans";
+    }
+
     @PostMapping("/plans/{id}/delete")
     String delete(@PathVariable UUID id, @ModelAttribute(name = "viewer", binding = false) Viewer viewer, RedirectAttributes redirect) {
         plans.delete(id, viewer);

@@ -24,7 +24,9 @@ import ua.edu.traveler.repository.AppUserRepository;
 import ua.edu.traveler.repository.LocationRepository;
 import ua.edu.traveler.repository.PlanSpecifications;
 import ua.edu.traveler.repository.TravelPlanRepository;
+import ua.edu.traveler.service.error.BusinessRuleException;
 import ua.edu.traveler.service.error.ConcurrentEditException;
+import ua.edu.traveler.service.error.ForbiddenOperationException;
 
 @Service
 @Transactional(readOnly = true)
@@ -118,6 +120,12 @@ public class PlanService {
             log.warn("Конфлікт версій плану {}: у формі {}, у БД {}", id, expectedVersion, plan.getVersion());
             throw new ConcurrentEditException();
         }
+        if (data.publicPlan() && plan.isHiddenByAdmin()) {
+            if (!viewer.admin()) {
+                throw new BusinessRuleException("План приховав адміністратор, тому опублікувати його не можна");
+            }
+            plan.setHiddenByAdmin(false);
+        }
         apply(plan, data);
         try {
             plans.saveAndFlush(plan);
@@ -153,8 +161,11 @@ public class PlanService {
         copy.setBudget(source.getBudget());
         copy.setCurrency(source.getCurrency());
         copy.setPublicPlan(false);
-        // план без початку і без часу прибуття, але з датою кінця: зсунути нема від чого
-        if (oldStart == null && newStart != null) {
+        // інакше автор обійшов би модерацію копією
+        copy.setHiddenByAdmin(source.isHiddenByAdmin());
+        // зсунути кінець нема від чого або він опинився б раніше початку (дати оригіналу суперечили одна одній)
+        if (newStart != null && copy.getEndDate() != null
+                && (oldStart == null || copy.getEndDate().isBefore(newStart))) {
             copy.setEndDate(null);
         }
         plans.save(copy);
@@ -167,7 +178,7 @@ public class PlanService {
             target.setLatitude(point.getLatitude());
             target.setLongitude(point.getLongitude());
             target.setArrival(shift(point.getArrival(), shift));
-            target.setDeparture(shift(point.getDeparture(), shift));
+            target.setDeparture(notBefore(target.getArrival(), shift(point.getDeparture(), shift)));
             target.setBudget(point.getBudget());
             target.setNotes(point.getNotes());
             locations.save(target);
@@ -176,12 +187,28 @@ public class PlanService {
         return copy.getId();
     }
 
-    /** Модерація: прибирає план з каталогу, власник і далі його бачить. */
+    /** Модерація: прибирає план з каталогу. Власник і далі його бачить, але знову опублікувати не може. */
     @Transactional
     public void hideFromCatalog(UUID id, Viewer viewer) {
+        requireAdmin(viewer);
         TravelPlan plan = access.forEdit(id, viewer);
         plan.setPublicPlan(false);
-        log.info("План {} приховано з каталогу користувачем {}", id, viewer.id());
+        plan.setHiddenByAdmin(true);
+        log.info("План {} приховано з каталогу адміністратором {}", id, viewer.id());
+    }
+
+    /** Знімає заборону. У каталог план повертає сам автор. */
+    @Transactional
+    public void allowPublishing(UUID id, Viewer viewer) {
+        requireAdmin(viewer);
+        access.forEdit(id, viewer).setHiddenByAdmin(false);
+        log.info("Публікацію плану {} дозволено адміністратором {}", id, viewer.id());
+    }
+
+    private static void requireAdmin(Viewer viewer) {
+        if (!viewer.admin()) {
+            throw new ForbiddenOperationException("Модерувати плани може лише адміністратор");
+        }
     }
 
     private void apply(TravelPlan plan, PlanData data) {
@@ -204,8 +231,15 @@ public class PlanService {
         return time == null ? null : time.atZone(zone).plusDays(days).toInstant();
     }
 
+    // година, якої немає через перехід на літній час, зсувається вперед і може обігнати відбуття
+    private static Instant notBefore(Instant arrival, Instant departure) {
+        return arrival != null && departure != null && departure.isBefore(arrival) ? arrival : departure;
+    }
+
     private PageRequest pageRequest(int page, Sort sort) {
-        return PageRequest.of(Math.max(page, 0), pageSize, sort.and(Sort.by("id")));
+        // Hibernate приймає зміщення лише в межах int
+        int lastPage = Integer.MAX_VALUE / pageSize - 1;
+        return PageRequest.of(Math.clamp(page, 0, lastPage), pageSize, sort.and(Sort.by("id")));
     }
 
     private static Sort newestFirst() {

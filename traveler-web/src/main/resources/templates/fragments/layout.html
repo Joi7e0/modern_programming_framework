@@ -44,7 +44,7 @@
     </p>
     <p th:if="${plan.description}" th:text="${#strings.abbreviate(plan.description, 140)}">Опис</p>
     <p class="meta" th:if="${!own}" th:text="'автор: ' + ${plan.owner.username}">автор: olena</p>
-    <p class="meta" th:if="${own}" th:text="${plan.publicPlan} ? 'у каталозі' : 'бачите лише ви'">у каталозі</p>
+    <p class="meta" th:if="${own}" th:text="${plan.publicPlan} ? 'у каталозі' : (${plan.hiddenByAdmin} ? 'приховано адміністратором' : 'бачите лише ви')">у каталозі</p>
 </li>
 
 <span th:fragment="dates(plan)"

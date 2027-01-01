@@ -37,6 +37,7 @@
             </div>
         </div>
         <label class="check"><input type="checkbox" th:field="*{publicPlan}"> Показувати в каталозі для всіх</label>
+        <p class="error" th:if="${#fields.hasErrors('publicPlan')}" th:errors="*{publicPlan}"></p>
         <div class="actions">
             <button>Зберегти</button>
             <a th:href="${planId == null} ? @{/my/plans} : @{/plans/{id}(id=${planId})}">Скасувати</a>

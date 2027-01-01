@@ -13,10 +13,11 @@
         <tr th:each="p : ${plans.content}">
             <td><a th:href="@{/plans/{id}(id=${p.id})}" th:text="${p.title}">Назва</a></td>
             <td th:text="${p.owner.username}">olena</td>
-            <td th:text="${p.publicPlan} ? 'у каталозі' : 'приватний'">у каталозі</td>
+            <td th:text="${p.publicPlan} ? 'у каталозі' : (${p.hiddenByAdmin} ? 'приховано' : 'приватний')">у каталозі</td>
             <td class="num" th:text="${p.locationCount}">3</td>
             <td><div class="actions small">
                 <form th:if="${p.publicPlan}" th:action="@{/admin/plans/{id}/hide(id=${p.id})}" method="post"><button class="link">Приховати</button></form>
+                <form th:if="${p.hiddenByAdmin}" th:action="@{/admin/plans/{id}/allow(id=${p.id})}" method="post"><button class="link">Дозволити публікацію</button></form>
                 <form th:action="@{/admin/plans/{id}/delete(id=${p.id})}" method="post"
                       onsubmit="return confirm('Видалити план разом із маршрутом? Відновити його не вдасться.')"><button class="link danger">Видалити</button></form>
             </div></td>

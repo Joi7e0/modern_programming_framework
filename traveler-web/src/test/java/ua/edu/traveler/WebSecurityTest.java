@@ -1,5 +1,6 @@
 package ua.edu.traveler;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
@@ -12,8 +13,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
@@ -27,6 +31,7 @@ import ua.edu.traveler.web.security.AppUserPrincipal;
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
+@ExtendWith(OutputCaptureExtension.class)
 class WebSecurityTest {
 
     private static final String LVIV = "/plans/10000000-0000-0000-0000-000000000001";
@@ -124,6 +129,56 @@ class WebSecurityTest {
         AppUserPrincipal admin = principal("admin");
         mvc.perform(post("/admin/users/" + admin.getId() + "/enabled").param("value", "false").with(user(admin)).with(csrf()))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void passwordKeepsOuterSpaces() throws Exception {
+        mvc.perform(post("/register").with(csrf()).param("username", "space_user")
+                        .param("password", " secret-12 ").param("confirmation", " secret-12 "))
+                .andExpect(redirectedUrl("/login?registered"));
+        mvc.perform(formLogin().user("space_user").password("secret-12")).andExpect(redirectedUrl("/login?error"));
+        mvc.perform(formLogin().user("space_user").password(" secret-12 ")).andExpect(redirectedUrl("/my/plans"));
+    }
+
+    @Test
+    void loginIsPausedAfterFiveFailures() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(formLogin().user("nobody_here").password("wrong")).andExpect(redirectedUrl("/login?error"));
+        }
+        mvc.perform(formLogin().user(" Nobody_Here ").password("wrong")).andExpect(redirectedUrl("/login?locked"));
+        mvc.perform(formLogin().user("olena").password("olena12345")).andExpect(redirectedUrl("/my/plans"));
+    }
+
+    @Test
+    void refusalsAreLogged(CapturedOutput output) throws Exception {
+        mvc.perform(get("/admin").with(user(principal("olena")))).andExpect(status().isForbidden());
+        mvc.perform(post(LVIV + "/delete").with(user(principal("olena")))).andExpect(status().isForbidden());
+        mvc.perform(get(LVIV + "/edit").with(user(principal("mandriv")))).andExpect(status().isForbidden());
+        assertThat(output).contains("GET /admin, користувач olena", "POST " + LVIV + "/delete, користувач olena",
+                "GET " + LVIV + "/edit, користувач mandriv");
+    }
+
+    @Test
+    void skippedHourAndZeroCharacterDoNotBreakSaving() throws Exception {
+        mvc.perform(post(LVIV + "/locations").with(user(principal("olena"))).with(csrf()).param("name", "Ніч")
+                        .param("arrival", "2027-03-28T03:30").param("departure", "2027-03-28T04:00"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Такого часу немає")));
+        mvc.perform(post(LVIV + "/locations").with(user(principal("olena"))).with(csrf()).param("name", "Ка\0ва"))
+                .andExpect(redirectedUrl(LVIV));
+        mvc.perform(get(LVIV)).andExpect(content().string(containsString("Кава")));
+    }
+
+    @Test
+    void hidingIsShownToAuthorAndStatisticsAreCounted() throws Exception {
+        mvc.perform(get("/admin").with(user(principal("admin")))).andExpect(content().string(containsString("7 833,33")));
+        mvc.perform(post("/admin" + LVIV + "/hide").with(user(principal("admin"))).with(csrf()))
+                .andExpect(redirectedUrl("/admin/plans"));
+        mvc.perform(get(LVIV)).andExpect(status().isNotFound());
+        mvc.perform(get(LVIV).with(user(principal("olena"))))
+                .andExpect(content().string(containsString("приховано адміністратором")));
+        mvc.perform(post(LVIV).with(user(principal("olena"))).with(csrf()).param("title", "Львів").param("currency", "UAH")
+                        .param("version", "2").param("publicPlan", "true"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("План приховав адміністратор")));
     }
 
     private AppUserPrincipal principal(String username) {

@@ -6,6 +6,8 @@
 <main class="narrow">
     <h1>Вхід</h1>
     <p class="flash bad" role="alert" th:if="${param.error}">Неправильний логін або пароль</p>
+    <p class="flash bad" role="alert" th:if="${param.locked}">Забагато невдалих спроб. Спробуйте за 5 хвилин.</p>
+    <p class="flash bad" role="alert" th:if="${param.unavailable}">База даних тимчасово недоступна. Спробуйте пізніше.</p>
     <p class="flash bad" role="alert" th:if="${param.blocked}">Акаунт заблоковано адміністратором</p>
     <p class="flash bad" role="alert" th:if="${param.expired}">Сеанс завершено, бо адміністратор змінив ваш акаунт. Увійдіть ще раз.</p>
     <p class="flash" th:if="${param.logout}">Ви вийшли</p>

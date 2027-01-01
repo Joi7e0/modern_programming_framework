@@ -49,6 +49,10 @@ public class TravelPlan {
     @Column(name = "is_public", nullable = false)
     private boolean publicPlan;
 
+    /** Приховано адміністратором: автор не може знову опублікувати план. */
+    @Column(name = "hidden_by_admin", nullable = false)
+    private boolean hiddenByAdmin;
+
     /** Оптимістичне блокування; у БД CHECK (version > 0), тому відлік з 1. */
     @Version
     @Column(nullable = false)
@@ -84,6 +88,8 @@ public class TravelPlan {
     public void setCurrency(String currency) { this.currency = currency; }
     public boolean isPublicPlan() { return publicPlan; }
     public void setPublicPlan(boolean publicPlan) { this.publicPlan = publicPlan; }
+    public boolean isHiddenByAdmin() { return hiddenByAdmin; }
+    public void setHiddenByAdmin(boolean hiddenByAdmin) { this.hiddenByAdmin = hiddenByAdmin; }
     public int getVersion() { return version; }
     public OffsetDateTime getUpdatedAt() { return updatedAt; }
     public int getLocationCount() { return locationCount; }
